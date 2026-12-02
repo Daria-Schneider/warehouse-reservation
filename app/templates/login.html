@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Вход</h1>
+<p>Авторизацию по JWT добавим позже — пока выберите сотрудника.</p>
+<form method="post" action="/login" class="inline">
+  <select name="id_employee">
+    {% for e in emps %}<option value="{{ e.id_employee }}">{{ e.full_name }} — {{ 'менеджер' if e.role == 'manager' else 'сотрудник' }}, {{ e.wh }}</option>{% endfor %}
+  </select>
+  <button>Войти</button>
+</form>
+{% endblock %}

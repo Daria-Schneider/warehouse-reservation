@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ 'Новое уведомление о поставке' if kind == 'supply' else 'Новый запрос на сборку' }}</h1>
+<p>Пока данные магазина вводит сотрудник склада; приём через Store API — следующий этап.</p>
+<form method="get" class="inline">
+  <label>Магазин
+  <select name="store" onchange="this.form.submit()">
+    <option value="">— выберите —</option>
+    {% for s in stores %}<option value="{{ s.id_store }}" {{ 'selected' if store_id == s.id_store }}>{{ s.name }}</option>{% endfor %}
+  </select></label>
+  <noscript><button>Показать товары</button></noscript>
+</form>
+{% if store_id %}
+<form method="post" action="/{{ 'supplies' if kind == 'supply' else 'requests' }}/new">
+  <input type="hidden" name="store" value="{{ store_id }}">
+  {% if kind == 'supply' %}
+  <p class="inline">
+    <label>Склад <select name="warehouse">{% for w in warehouses %}<option value="{{ w.id_warehouse }}">{{ w.name }}</option>{% endfor %}</select></label>
+    <label>Поставщик <input name="supplier" required></label>
+    <label>Ожидаемая дата <input type="date" name="expected" value="{{ today }}" required></label>
+  </p>{% endif %}
+  <table><thead><tr><th>Артикул</th><th>Товар</th><th>Количество</th></tr></thead><tbody>
+  {% for p in products %}<tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td><input type="number" min="0" name="qty_{{ p.id_product }}"></td></tr>
+  {% else %}<tr><td colspan="3" class="empty">У магазина нет товаров — добавьте в справочниках</td></tr>{% endfor %}
+  </tbody></table>
+  <p><button>Зарегистрировать</button></p>
+</form>
+{% endif %}
+{% endblock %}

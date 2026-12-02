@@ -1,0 +1,8 @@
+{% macro table(cols, rows) %}
+<div class="scroll"><table>
+<thead><tr>{% for k, t in cols %}<th>{{ t }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in rows %}<tr>{% for k, t in cols %}<td>{% if k == 'status' %}<span class="st">{{ r[k] }}</span>{% else %}{{ r[k] if r[k] is not none else '' }}{% endif %}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{ cols|length }}" class="empty">Записей пока нет</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}

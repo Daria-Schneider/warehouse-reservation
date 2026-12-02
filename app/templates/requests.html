@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>Запросы магазинов</h1>
+<p class="actions"><a class="btn" href="/requests/new">Новый запрос на сборку</a></p>
+<div class="scroll"><table>
+<thead><tr><th>№</th><th>Магазин</th><th>Тип</th><th>К запросу</th><th>Статус</th><th>Создан</th><th></th></tr></thead>
+<tbody>{% for r in reqs %}<tr><td>{{ r.id_request }}</td><td>{{ r.store }}</td>
+<td>{{ {'pick':'Сборка','ship':'Отгрузить','wait':'Ждать поставку','cancel':'Отменить'}[r.req_type] }}</td>
+<td>{{ r.id_parent_request or '' }}</td><td><span class="st">{{ r.status }}</span></td>
+<td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+<td>{% if r.req_type == 'pick' %}<a href="/requests/{{ r.id_request }}">Открыть</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Запросов пока нет</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

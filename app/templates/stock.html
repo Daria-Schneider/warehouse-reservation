@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Инвентаризация</h1>
+<p>Введите фактическое количество. Оно не может быть меньше резерва (BR-1). Менеджер склада; причина обязательна.</p>
+<div class="scroll"><table><thead><tr><th>Склад</th><th>Магазин</th><th>Артикул</th><th>Товар</th><th>В базе</th><th>В резерве</th><th>Факт и причина</th></tr></thead><tbody>
+{% for s in stock %}<tr><td>{{ s.wh }}</td><td>{{ s.store }}</td><td>{{ s.sku }}</td><td>{{ s.name }}</td><td>{{ s.qty }}</td><td>{{ s.reserved }}</td>
+<td>{% if emp.role == 'manager' %}<form method="post" action="/stock/{{ s.id_stock }}/adjust" class="inline">
+<input type="number" min="0" name="qty_fact" value="{{ s.qty }}" required><input name="reason" placeholder="Причина" required><button>Скорректировать</button></form>{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Остатков пока нет</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

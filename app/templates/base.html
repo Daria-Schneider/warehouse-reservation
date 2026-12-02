@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Склад{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header>
+  <strong>Складской учёт</strong>
+  {% if emp %}
+  <nav>
+    <a href="/">Остатки</a><a href="/supplies">Поставки</a><a href="/requests">Запросы</a>
+    <a href="/shipments">Накладные</a><a href="/stock">Инвентаризация</a>
+    <a href="/journal">Журнал</a><a href="/reports">Отчёты</a><a href="/refs">Справочники</a>
+  </nav>
+  <span class="who">{{ emp.full_name }} · {{ 'менеджер' if emp.role == 'manager' else 'сотрудник' }} · {{ emp.warehouse_name }}
+    <a href="/logout">Сменить</a></span>
+  {% endif %}
+</header>
+<main>
+  {% if msg %}<p class="flash ok">{{ msg }}</p>{% endif %}
+  {% if err %}<p class="flash bad">{{ err }}</p>{% endif %}
+  {% block body %}{% endblock %}
+</main></body></html>

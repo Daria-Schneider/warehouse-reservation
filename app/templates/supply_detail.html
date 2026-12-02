@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>Поставка №{{ n.id_notice }} <span class="st">{{ n.status }}</span></h1>
+<p>{{ n.store }} · склад {{ n.wh }} · поставщик {{ n.supplier_name }} · ожидается {{ n.expected_date }}</p>
+{% if n.status == 'Пришло' %}
+<form method="post" action="/supplies/{{ n.id_notice }}/accept">
+<p>Пересчитайте товар и введите фактически принятое количество. После приёмки нехватка по ожидающим запросам закроется автоматически (FIFO).</p>
+<table><thead><tr><th>Артикул</th><th>Товар</th><th>Ожидалось</th><th>Принято</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.sku }}</td><td>{{ i.name }}</td><td>{{ i.expected_qty }}</td>
+<td><input type="number" min="0" name="acc_{{ i.id_product }}" value="{{ i.expected_qty }}" required></td></tr>{% endfor %}
+</tbody></table>
+<p><button>Принять поставку</button></p></form>
+{% else %}
+<table><thead><tr><th>Артикул</th><th>Товар</th><th>Ожидалось</th><th>Принято</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.sku }}</td><td>{{ i.name }}</td><td>{{ i.expected_qty }}</td><td>{{ i.accepted_qty if i.accepted_qty is not none else '—' }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% endblock %}

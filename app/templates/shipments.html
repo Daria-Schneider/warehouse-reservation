@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<h1>Накладные отгрузки</h1>
+<h2>Оформить накладную из резервов</h2>
+<p>Отметьте зарезервированные позиции одного магазина и выберите пункт назначения. Резерв отгружается целиком.
+После подтверждения отгрузки («Машина отбыла») товар списывается со склада и снимается с резерва.</p>
+<form method="post" action="/shipments/manual">
+<div class="scroll"><table><thead><tr><th></th><th>Резерв</th><th>Запрос</th><th>Магазин</th><th>Артикул</th><th>Товар</th><th>В резерве, ед.</th></tr></thead><tbody>
+{% for a in avail %}<tr><td><input type="checkbox" name="res_{{ a.id_reservation }}"></td><td>{{ a.id_reservation }}</td><td>{{ a.id_request }}</td><td>{{ a.store }}</td><td>{{ a.sku }}</td><td>{{ a.product_name }}</td><td>{{ a.reserved_qty }}</td></tr>
+{% else %}<tr><td colspan="7" class="empty">Свободных резервов нет — зарезервируйте товар в разделе «Запросы»</td></tr>{% endfor %}</tbody></table></div>
+{% if avail %}<p class="inline"><select name="destination" required><option value="">Конечный пункт…</option>
+{% for d in dests %}<option value="{{ d.id_destination }}">{{ d.dest_type }}: {{ d.name }}</option>{% endfor %}</select>
+<button>Оформить накладную</button></p>{% endif %}
+</form>
+
+<h2>Готовы к оформлению по инструкции магазина</h2>
+<p>Инструкции «отгрузить», по которым выполнено условие BR-7.</p>
+<div class="scroll"><table><thead><tr><th>Инструкция</th><th>Запрос</th><th>Магазин</th><th>Пункт</th><th>К отгрузке, ед.</th><th></th></tr></thead><tbody>
+{% for t in tasks %}<tr><td>{{ t.id_instruction }}</td><td>{{ t.id_pick_request }}</td><td>{{ t.store_name }}</td><td>{{ t.destination_name }}</td><td>{{ t.reserved_total }}</td>
+<td><form method="post" action="/shipments/create"><input type="hidden" name="instruction" value="{{ t.id_instruction }}"><button>Оформить накладную</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="empty">Задач нет</td></tr>{% endfor %}</tbody></table></div>
+
+<h2>Накладные</h2>
+<div class="scroll"><table><thead><tr><th>№</th><th>Магазин</th><th>Адрес</th><th>Состав</th><th>Статус</th><th></th></tr></thead><tbody>
+{% for s in shipments %}<tr><td>{{ s.id_shipment }}</td><td>{{ s.store }}</td><td>{{ s.dest_address }}</td><td>{{ s['items'] }}</td><td><span class="st">{{ s.status }}</span></td>
+<td>{% if s.status == 'Сформирована' %}<form method="post" action="/shipments/{{ s.id_shipment }}/collect"><button>Товар собран</button></form>
+{% elif s.status == 'Собрана' %}<form method="post" action="/shipments/{{ s.id_shipment }}/ship"><button>Машина отбыла</button></form>{% endif %}
+{% if s.status in ('Сформирована','Собрана') %}<form method="post" action="/shipments/{{ s.id_shipment }}/cancel"><button class="sec">Отменить</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">Накладных пока нет</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

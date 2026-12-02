@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<h1>Запрос на сборку №{{ q.id_request }} <span class="st">{{ q.status }}</span></h1>
+<p>{{ q.store }} · создан {{ q.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+
+<h2>Позиции запроса</h2>
+{{ table([('sku','Артикул'),('name','Товар'),('ordered_qty','Заказано')], items) }}
+
+{% if q.status == 'В работе' %}
+<h2>Проверка запроса</h2>
+<form method="post" action="/requests/{{ q.id_request }}/validate" class="inline">
+  <button name="decision" value="approve">Принять и зарезервировать</button>
+  <input name="reason" placeholder="Причина отклонения">
+  <button name="decision" value="reject" class="sec">Отклонить</button>
+</form>
+{% endif %}
+
+{% if res %}
+<h2>Резервы</h2>
+{{ table([('sku','Артикул'),('product_name','Товар'),('ordered_qty','Заказано (N)'),('reserved_qty','Зарезервировано (M)'),('shortage','Не хватает'),('shipped_qty','Отгружено'),('status','Статус')], res) }}
+{% endif %}
+
+{% if q.status == 'Выполнен' and res %}
+<h2>Решение магазина</h2>
+<p>Условие отгрузки (BR-7): {{ 'выполнено' if ship_ok else 'пока не выполнено — резерв ниже минимального объёма и срок не истёк' }}.</p>
+<form method="post" action="/requests/{{ q.id_request }}/instruction" class="inline">
+  <select name="itype" id="itype">
+    <option value="wait">Ждать поставку</option><option value="ship">Отгрузить</option><option value="cancel">Отменить резерв</option>
+  </select>
+  <select name="destination"><option value="">Конечный пункт (для «Отгрузить»)</option>
+    {% for d in dests %}<option value="{{ d.id_destination }}">{{ d.dest_type }}: {{ d.name }}</option>{% endfor %}</select>
+  <button>Зарегистрировать инструкцию</button>
+</form>
+{% endif %}
+
+{% if instr %}
+<h2>Инструкции магазина</h2>
+{{ table([('id_request','№'),('req_type','Тип'),('status','Статус'),('destination','Конечный пункт'),('shipments','Накладные')], instr) }}
+{% endif %}
+{% endblock %}

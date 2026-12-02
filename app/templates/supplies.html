@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<h1>Поставки</h1>
+<p class="actions"><a class="btn" href="/supplies/new">Зарегистрировать поставку</a>
+{% if emp.role == 'manager' %}
+<form method="post" action="/maintenance/expire" class="inline"><button class="sec">Отметить просроченные</button></form>{% endif %}</p>
+<div class="scroll"><table>
+<thead><tr><th>№</th><th>Магазин</th><th>Склад</th><th>Поставщик</th><th>Ожидается</th><th>Статус</th><th></th></tr></thead>
+<tbody>{% for s in supplies %}<tr><td>{{ s.id_notice }}</td><td>{{ s.store }}</td><td>{{ s.wh }}</td><td>{{ s.supplier_name }}</td>
+<td>{{ s.expected_date }}</td><td><span class="st">{{ s.status }}</span></td><td><a href="/supplies/{{ s.id_notice }}">Открыть</a></td></tr>
+{% else %}<tr><td colspan="7" class="empty">Поставок пока нет</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

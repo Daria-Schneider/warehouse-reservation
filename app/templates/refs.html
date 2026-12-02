@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<h1>Справочники</h1>
+{% set mgr = emp.role == 'manager' %}
+<h2>Магазины</h2>
+{{ table([('id_store','№'),('name','Название'),('inn','ИНН'),('email','Email'),('min_ship_qty','Мин. объём отгрузки'),('ship_deadline_h','Срок, ч')], stores) }}
+{% if mgr %}<form method="post" action="/refs/store" class="inline"><input name="name" placeholder="Название" required><input name="inn" placeholder="ИНН" required>
+<input name="email" placeholder="Email" required><input name="phone" placeholder="Телефон">
+<input type="number" min="1" name="min_ship_qty" value="1" title="Мин. объём отгрузки"><input type="number" min="1" name="ship_deadline_h" value="48" title="Срок, ч"><button>Добавить магазин</button></form>{% endif %}
+<h2>Товары</h2>
+{{ table([('id_product','№'),('store','Владелец'),('sku','Артикул'),('name','Наименование'),('unit','Ед.')], products) }}
+{% if mgr %}<form method="post" action="/refs/product" class="inline"><select name="id_store">{% for s in stores %}<option value="{{ s.id_store }}">{{ s.name }}</option>{% endfor %}</select>
+<input name="sku" placeholder="Артикул" required><input name="name" placeholder="Наименование" required><input name="unit" value="шт" size="4"><button>Добавить товар</button></form>{% endif %}
+<h2>Конечные пункты</h2>
+{{ table([('id_destination','№'),('dest_type','Тип'),('name','Название'),('address','Адрес')], dests) }}
+{% if mgr %}<form method="post" action="/refs/destination" class="inline"><select name="dest_type"><option>ПВЗ</option><option>Склад</option></select>
+<input name="name" placeholder="Название" required><input name="address" placeholder="Адрес" required><button>Добавить пункт</button></form>{% endif %}
+<h2>Склады</h2>
+{{ table([('id_warehouse','№'),('code','Код'),('name','Название'),('address','Адрес')], warehouses) }}
+<h2>Сотрудники</h2>
+{{ table([('id_employee','№'),('full_name','ФИО'),('role','Роль'),('wh','Склад'),('is_active','Активен')], employees) }}
+{% endblock %}

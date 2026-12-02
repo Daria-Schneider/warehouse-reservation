@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<h1>Остатки на складах</h1>
+<div class="stats">
+  <a href="/supplies"><b>{{ counts.supplies }}</b> ждут приёмки</a>
+  <a href="/requests"><b>{{ counts.requests }}</b> запросов на проверке</a>
+  <a href="/shipments"><b>{{ counts.ship_tasks }}</b> готовы к накладной</a>
+  <a href="/shipments"><b>{{ counts.shipments }}</b> накладных в работе</a>
+  <a href="/journal"><b>{{ counts.overdue }}</b> резервов с истёкшим сроком</a>
+</div>
+{{ table([('wh','Склад'),('store','Магазин'),('sku','Артикул'),('name','Товар'),('qty','На складе'),('reserved','В резерве'),('available','Доступно')], stock) }}
+{% endblock %}
