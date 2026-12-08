@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% from "_m.html" import table, pager, sizes %}{% block body %}
+<h1>Аналитика</h1>
+<form method="get" action="/analytics" class="filters">
+  <label>Отчёт
+    <select name="report">
+      {% for number, item in reports.items() %}
+        <option value="{{ number }}" {% if number == selected %}selected{% endif %}>{{ number }}. {{ item.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>С <input name="date_from" type="date" value="{{ filters.date_from }}"></label>
+  <label>До (не включая) <input name="date_to" type="date" value="{{ filters.date_to }}"></label>
+  <label>Склад
+    <select name="warehouse_id">
+      <option value="">Доступные</option>
+      {% for w in warehouses %}<option value="{{ w.id_warehouse }}" {% if w.id_warehouse == filters.warehouse_id %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Магазин
+    <select name="store_id">
+      <option value="">Все</option>
+      {% for s in stores %}<option value="{{ s.id_store }}" {% if s.id_store == filters.store_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Поиск товара <input type="search" name="product_q" value="{{ product_q }}" maxlength="120"></label>
+  <label>Товар
+    <select name="product_id">
+      <option value="">Все</option>
+      {% for p in products %}<option value="{{ p.id_product }}" {% if p.id_product == filters.product_id %}selected{% endif %}>{{ p.sku }} · {{ p.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if selected == 8 %}
+  <label>Источник
+    <select name="source">
+      <option value="live" {% if not filters.use_snapshot %}selected{% endif %}>Журнал движений</option>
+      <option value="snapshot" {% if filters.use_snapshot %}selected{% endif %}>Материализованный снимок</option>
+    </select>
+  </label>
+  {% endif %}
+  {{ sizes(result.size) }}
+  <div class="actions"><button>Показать</button><a href="/analytics">Сбросить</a></div>
+</form>
+<h2>{{ report.title }}</h2>
+<p>{{ report.period_label }}</p>
+{% if selected == 8 %}
+  {% if refreshed_at %}
+    <p>Последнее обновление снимка: {{ refreshed_at|show }}.</p>
+    {% if filters.use_snapshot %}<p class="flash notice">Снимок может отставать от журнала. Для актуальных сведений выберите журнал движений.</p>{% endif %}
+  {% elif filters.use_snapshot %}
+    <p>Снимок ещё не обновлялся. Выберите журнал движений или попросите администратора обновить снимок.</p>
+  {% endif %}
+{% endif %}
+{{ table(report.columns, result.items, result) }}
+{{ pager(result) }}
+{% endblock %}
