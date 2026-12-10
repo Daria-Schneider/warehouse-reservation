@@ -1,0 +1,57 @@
+{
+  "02_live": {
+    "planning_ms": 2.508,
+    "execution_ms": 18.345,
+    "rows": 746,
+    "estimated_rows": 29,
+    "shared_hit": 16165,
+    "shared_read": 0,
+    "temp_read": 0,
+    "temp_written": 0,
+    "representative_plan": 1
+  },
+  "05_live": {
+    "planning_ms": 2.249,
+    "execution_ms": 16.353,
+    "rows": 46,
+    "estimated_rows": 1,
+    "shared_hit": 3330,
+    "shared_read": 0,
+    "temp_read": 0,
+    "temp_written": 0,
+    "representative_plan": 4
+  },
+  "07_live": {
+    "planning_ms": 2.275,
+    "execution_ms": 19.985,
+    "rows": 4,
+    "estimated_rows": 4,
+    "shared_hit": 10783,
+    "shared_read": 0,
+    "temp_read": 0,
+    "temp_written": 0,
+    "representative_plan": 4
+  },
+  "08_live": {
+    "planning_ms": 1.756,
+    "execution_ms": 128.925,
+    "rows": 308,
+    "estimated_rows": 40,
+    "shared_hit": 59570,
+    "shared_read": 0,
+    "temp_read": 0,
+    "temp_written": 0,
+    "representative_plan": 2
+  },
+  "08_snapshot": {
+    "planning_ms": 1.657,
+    "execution_ms": 83.677,
+    "rows": 308,
+    "estimated_rows": 40,
+    "shared_hit": 11346,
+    "shared_read": 0,
+    "temp_read": 0,
+    "temp_written": 0,
+    "representative_plan": 6
+  }
+}

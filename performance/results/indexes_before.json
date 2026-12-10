@@ -1,0 +1,290 @@
+[
+  [
+    "analytics_snapshot_state",
+    "analytics_snapshot_state_pkey",
+    "CREATE UNIQUE INDEX analytics_snapshot_state_pkey ON warehouse_perf_stage5final.analytics_snapshot_state USING btree (singleton)",
+    16384
+  ],
+  [
+    "audit_log",
+    "audit_log_pkey",
+    "CREATE UNIQUE INDEX audit_log_pkey ON warehouse_perf_stage5final.audit_log USING btree (id_audit)",
+    2703360
+  ],
+  [
+    "audit_log",
+    "ix_audit_table",
+    "CREATE INDEX ix_audit_table ON warehouse_perf_stage5final.audit_log USING btree (table_name, changed_at DESC)",
+    3678208
+  ],
+  [
+    "destination",
+    "destination_pkey",
+    "CREATE UNIQUE INDEX destination_pkey ON warehouse_perf_stage5final.destination USING btree (id_destination)",
+    16384
+  ],
+  [
+    "employee",
+    "employee_pkey",
+    "CREATE UNIQUE INDEX employee_pkey ON warehouse_perf_stage5final.employee USING btree (id_employee)",
+    16384
+  ],
+  [
+    "mv_daily_stock_movement",
+    "uq_mv_daily_stock_movement",
+    "CREATE UNIQUE INDEX uq_mv_daily_stock_movement ON warehouse_perf_stage5final.mv_daily_stock_movement USING btree (id_warehouse, id_store, id_product, movement_day)",
+    385024
+  ],
+  [
+    "product",
+    "ix_product_store",
+    "CREATE INDEX ix_product_store ON warehouse_perf_stage5final.product USING btree (id_store)",
+    98304
+  ],
+  [
+    "product",
+    "product_id_store_sku_key",
+    "CREATE UNIQUE INDEX product_id_store_sku_key ON warehouse_perf_stage5final.product USING btree (id_store, sku)",
+    368640
+  ],
+  [
+    "product",
+    "product_pkey",
+    "CREATE UNIQUE INDEX product_pkey ON warehouse_perf_stage5final.product USING btree (id_product)",
+    270336
+  ],
+  [
+    "report",
+    "ix_report_store",
+    "CREATE INDEX ix_report_store ON warehouse_perf_stage5final.report USING btree (id_store, created_at DESC)",
+    991232
+  ],
+  [
+    "report",
+    "report_pkey",
+    "CREATE UNIQUE INDEX report_pkey ON warehouse_perf_stage5final.report USING btree (id_report)",
+    770048
+  ],
+  [
+    "request",
+    "ix_request_parent",
+    "CREATE INDEX ix_request_parent ON warehouse_perf_stage5final.request USING btree (id_parent_request)",
+    245760
+  ],
+  [
+    "request",
+    "ix_request_store",
+    "CREATE INDEX ix_request_store ON warehouse_perf_stage5final.request USING btree (id_store)",
+    172032
+  ],
+  [
+    "request",
+    "request_pkey",
+    "CREATE UNIQUE INDEX request_pkey ON warehouse_perf_stage5final.request USING btree (id_request)",
+    499712
+  ],
+  [
+    "request_item",
+    "request_item_pkey",
+    "CREATE UNIQUE INDEX request_item_pkey ON warehouse_perf_stage5final.request_item USING btree (id_request, id_product)",
+    434176
+  ],
+  [
+    "reservation",
+    "ix_reservation_fifo",
+    "CREATE INDEX ix_reservation_fifo ON warehouse_perf_stage5final.reservation USING btree (id_stock, status, created_at)",
+    1105920
+  ],
+  [
+    "reservation",
+    "ix_reservation_req",
+    "CREATE INDEX ix_reservation_req ON warehouse_perf_stage5final.reservation USING btree (id_request)",
+    385024
+  ],
+  [
+    "reservation",
+    "reservation_id_request_id_stock_key",
+    "CREATE UNIQUE INDEX reservation_id_request_id_stock_key ON warehouse_perf_stage5final.reservation USING btree (id_request, id_stock)",
+    393216
+  ],
+  [
+    "reservation",
+    "reservation_pkey",
+    "CREATE UNIQUE INDEX reservation_pkey ON warehouse_perf_stage5final.reservation USING btree (id_reservation)",
+    393216
+  ],
+  [
+    "shipment",
+    "ix_shipment_req",
+    "CREATE INDEX ix_shipment_req ON warehouse_perf_stage5final.shipment USING btree (id_request)",
+    90112
+  ],
+  [
+    "shipment",
+    "shipment_pkey",
+    "CREATE UNIQUE INDEX shipment_pkey ON warehouse_perf_stage5final.shipment USING btree (id_shipment)",
+    98304
+  ],
+  [
+    "shipment_item",
+    "ix_shipitem_res",
+    "CREATE INDEX ix_shipitem_res ON warehouse_perf_stage5final.shipment_item USING btree (id_reservation)",
+    98304
+  ],
+  [
+    "shipment_item",
+    "shipment_item_pkey",
+    "CREATE UNIQUE INDEX shipment_item_pkey ON warehouse_perf_stage5final.shipment_item USING btree (id_shipment, id_reservation)",
+    98304
+  ],
+  [
+    "shipment_item",
+    "uq_shipment_item_active_reservation",
+    "CREATE UNIQUE INDEX uq_shipment_item_active_reservation ON warehouse_perf_stage5final.shipment_item USING btree (id_reservation) WHERE is_active",
+    49152
+  ],
+  [
+    "status_transition",
+    "status_transition_pkey",
+    "CREATE UNIQUE INDEX status_transition_pkey ON warehouse_perf_stage5final.status_transition USING btree (entity, from_status, to_status)",
+    16384
+  ],
+  [
+    "stock",
+    "ix_stock_product",
+    "CREATE INDEX ix_stock_product ON warehouse_perf_stage5final.stock USING btree (id_product)",
+    270336
+  ],
+  [
+    "stock",
+    "stock_id_warehouse_id_product_key",
+    "CREATE UNIQUE INDEX stock_id_warehouse_id_product_key ON warehouse_perf_stage5final.stock USING btree (id_warehouse, id_product)",
+    270336
+  ],
+  [
+    "stock",
+    "stock_pkey",
+    "CREATE UNIQUE INDEX stock_pkey ON warehouse_perf_stage5final.stock USING btree (id_stock)",
+    270336
+  ],
+  [
+    "stock_operation",
+    "ix_op_stock",
+    "CREATE INDEX ix_op_stock ON warehouse_perf_stage5final.stock_operation USING btree (id_stock, created_at)",
+    1015808
+  ],
+  [
+    "stock_operation",
+    "stock_operation_pkey",
+    "CREATE UNIQUE INDEX stock_operation_pkey ON warehouse_perf_stage5final.stock_operation USING btree (id_operation)",
+    843776
+  ],
+  [
+    "stock_operation",
+    "uq_accept_operation_once",
+    "CREATE UNIQUE INDEX uq_accept_operation_once ON warehouse_perf_stage5final.stock_operation USING btree (id_notice, id_stock) WHERE ((op_type)::text = 'ACCEPT'::text)",
+    360448
+  ],
+  [
+    "stock_operation",
+    "uq_ship_operation_once",
+    "CREATE UNIQUE INDEX uq_ship_operation_once ON warehouse_perf_stage5final.stock_operation USING btree (id_shipment, id_reservation) WHERE ((op_type)::text = 'SHIP'::text)",
+    49152
+  ],
+  [
+    "store",
+    "store_inn_key",
+    "CREATE UNIQUE INDEX store_inn_key ON warehouse_perf_stage5final.store USING btree (inn)",
+    16384
+  ],
+  [
+    "store",
+    "store_pkey",
+    "CREATE UNIQUE INDEX store_pkey ON warehouse_perf_stage5final.store USING btree (id_store)",
+    16384
+  ],
+  [
+    "supply_item",
+    "supply_item_pkey",
+    "CREATE UNIQUE INDEX supply_item_pkey ON warehouse_perf_stage5final.supply_item USING btree (id_notice, id_product)",
+    491520
+  ],
+  [
+    "supply_notice",
+    "ix_supply_status_date",
+    "CREATE INDEX ix_supply_status_date ON warehouse_perf_stage5final.supply_notice USING btree (status, expected_date)",
+    155648
+  ],
+  [
+    "supply_notice",
+    "ix_supply_store",
+    "CREATE INDEX ix_supply_store ON warehouse_perf_stage5final.supply_notice USING btree (id_store)",
+    122880
+  ],
+  [
+    "supply_notice",
+    "supply_notice_pkey",
+    "CREATE UNIQUE INDEX supply_notice_pkey ON warehouse_perf_stage5final.supply_notice USING btree (id_notice)",
+    360448
+  ],
+  [
+    "supply_notice",
+    "uq_supply_external_reference",
+    "CREATE UNIQUE INDEX uq_supply_external_reference ON warehouse_perf_stage5final.supply_notice USING btree (id_store, id_warehouse, external_reference) WHERE (external_reference IS NOT NULL)",
+    8192
+  ],
+  [
+    "warehouse",
+    "warehouse_code_key",
+    "CREATE UNIQUE INDEX warehouse_code_key ON warehouse_perf_stage5final.warehouse USING btree (code)",
+    16384
+  ],
+  [
+    "warehouse",
+    "warehouse_pkey",
+    "CREATE UNIQUE INDEX warehouse_pkey ON warehouse_perf_stage5final.warehouse USING btree (id_warehouse)",
+    16384
+  ],
+  [
+    "warehouse_auth_account",
+    "warehouse_auth_account_login_key",
+    "CREATE UNIQUE INDEX warehouse_auth_account_login_key ON warehouse_perf_stage5final.warehouse_auth_account USING btree (login)",
+    16384
+  ],
+  [
+    "warehouse_auth_account",
+    "warehouse_auth_account_pkey",
+    "CREATE UNIQUE INDEX warehouse_auth_account_pkey ON warehouse_perf_stage5final.warehouse_auth_account USING btree (id_employee)",
+    16384
+  ],
+  [
+    "warehouse_db_principal",
+    "warehouse_db_principal_pkey",
+    "CREATE UNIQUE INDEX warehouse_db_principal_pkey ON warehouse_perf_stage5final.warehouse_db_principal USING btree (login_role)",
+    8192
+  ],
+  [
+    "warehouse_schema_migration",
+    "warehouse_schema_migration_pkey",
+    "CREATE UNIQUE INDEX warehouse_schema_migration_pkey ON warehouse_perf_stage5final.warehouse_schema_migration USING btree (filename)",
+    16384
+  ],
+  [
+    "warehouse_web_session",
+    "ix_web_session_employee",
+    "CREATE INDEX ix_web_session_employee ON warehouse_perf_stage5final.warehouse_web_session USING btree (id_employee)",
+    8192
+  ],
+  [
+    "warehouse_web_session",
+    "warehouse_web_session_pkey",
+    "CREATE UNIQUE INDEX warehouse_web_session_pkey ON warehouse_perf_stage5final.warehouse_web_session USING btree (token_digest)",
+    8192
+  ],
+  [
+    "warehouse_write_guard",
+    "warehouse_write_guard_pkey",
+    "CREATE UNIQUE INDEX warehouse_write_guard_pkey ON warehouse_perf_stage5final.warehouse_write_guard USING btree (singleton)",
+    16384
+  ]
+]

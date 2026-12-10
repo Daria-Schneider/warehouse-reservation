@@ -1,0 +1,22 @@
+{
+  "before": {
+    "holder_warehouse": 1,
+    "waiting_warehouse": 2,
+    "wait_type": "Lock",
+    "wait_event": "transactionid",
+    "blocking_pids": [
+      5250
+    ],
+    "observed_after_ms": 4.800900002010167
+  },
+  "after": {
+    "holder_warehouse": 1,
+    "waiting_warehouse": 2,
+    "wait_type": "Lock",
+    "wait_event": "transactionid",
+    "blocking_pids": [
+      5281
+    ],
+    "observed_after_ms": 4.865300026722252
+  }
+}

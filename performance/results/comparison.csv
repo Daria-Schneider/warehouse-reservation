@@ -1,0 +1,6 @@
+query,rows,before_planning_ms,after_planning_ms,before_execution_ms,after_execution_ms,delta_ms,delta_percent,before_hit,before_read,after_hit,after_read
+02_live,746,2.508,2.191,18.345,10.614,-7.731,-42.14,16165,0,12989,0
+05_live,46,2.249,1.966,16.353,7.278,-9.075,-55.49,3330,0,3171,0
+07_live,4,2.275,2.326,19.985,15.425,-4.56,-22.82,10783,0,10460,0
+08_live,308,1.756,1.596,128.925,25.108,-103.817,-80.53,59570,0,1667,0
+08_snapshot,308,1.657,1.268,83.677,12.817,-70.86,-84.68,11346,0,867,0

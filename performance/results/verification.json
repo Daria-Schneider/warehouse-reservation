@@ -1,0 +1,97 @@
+{
+  "equivalence": {
+    "02": {
+      "before_rows": 746,
+      "after_rows": 746,
+      "differences": 0
+    },
+    "05": {
+      "before_rows": 46,
+      "after_rows": 46,
+      "differences": 0
+    },
+    "07": {
+      "before_rows": 4,
+      "after_rows": 4,
+      "differences": 0
+    },
+    "08": {
+      "before_rows": 308,
+      "after_rows": 308,
+      "differences": 0
+    },
+    "08_live_vs_snapshot": {
+      "before_rows": 308,
+      "after_rows": 308,
+      "differences": 0
+    }
+  },
+  "identical_domain_tables": [
+    "warehouse",
+    "destination",
+    "store",
+    "employee",
+    "status_transition",
+    "shipment_item",
+    "shipment",
+    "stock",
+    "product",
+    "request_item",
+    "supply_item",
+    "reservation",
+    "supply_notice",
+    "request",
+    "report",
+    "stock_operation",
+    "audit_log"
+  ],
+  "rls_operations_before": {
+    "1": [
+      12212,
+      "a3b9cff8b1065b6ceafefc2968486b2a"
+    ],
+    "2": [
+      12203,
+      "cda9ed5835cc20b87fbbb0fa8e06ffe5"
+    ],
+    "3": [
+      12203,
+      "e49f98d24ce8b5ec80d4b05db80f00d6"
+    ],
+    "without_session": [
+      0,
+      "d41d8cd98f00b204e9800998ecf8427e"
+    ]
+  },
+  "rls_operations_after": {
+    "1": [
+      12212,
+      "a3b9cff8b1065b6ceafefc2968486b2a"
+    ],
+    "2": [
+      12203,
+      "cda9ed5835cc20b87fbbb0fa8e06ffe5"
+    ],
+    "3": [
+      12203,
+      "e49f98d24ce8b5ec80d4b05db80f00d6"
+    ],
+    "without_session": [
+      0,
+      "d41d8cd98f00b204e9800998ecf8427e"
+    ]
+  },
+  "snapshot_rows_heap_indexes_total_bytes": [
+    11541,
+    1048576,
+    385024,
+    1441792
+  ],
+  "migrations": [
+    "06_stage_1.sql",
+    "07_stage_2.sql",
+    "08_stage_3.sql",
+    "09_stage_4.sql",
+    "10_stage_5.sql"
+  ]
+}

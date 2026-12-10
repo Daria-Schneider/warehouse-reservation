@@ -1,0 +1,56 @@
+{
+  "schema": "warehouse_perf_stage5final",
+  "counts": {
+    "warehouse": 3,
+    "destination": 4,
+    "store": 4,
+    "employee": 6,
+    "status_transition": 10,
+    "shipment_item": 3481,
+    "shipment": 3481,
+    "stock": 11138,
+    "product": 11138,
+    "request_item": 18564,
+    "supply_item": 20884,
+    "reservation": 16708,
+    "supply_notice": 15315,
+    "request": 21580,
+    "report": 33415,
+    "stock_operation": 36618,
+    "audit_log": 119059
+  },
+  "settings": {
+    "block_size": "8192",
+    "default_transaction_isolation": "read committed",
+    "effective_cache_size": "524288 8kB",
+    "effective_io_concurrency": "1",
+    "jit": "on",
+    "jit_above_cost": "100000",
+    "max_parallel_workers": "8",
+    "max_parallel_workers_per_gather": "2",
+    "random_page_cost": "4",
+    "seq_page_cost": "1",
+    "server_version": "16.15 (Debian 16.15-1.pgdg13+2)",
+    "shared_buffers": "16384 8kB",
+    "TimeZone": "UTC",
+    "track_io_timing": "off",
+    "work_mem": "4096 kB"
+  },
+  "version": "PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "container": [
+    "12",
+    "Linux x86_64",
+    "MemTotal:        7824144 kB",
+    "max 100000",
+    "max"
+  ],
+  "params": {
+    "date_from": "2025-12-14",
+    "date_to": "2026-03-01",
+    "warehouse_id": 1,
+    "store_id": null,
+    "product_id": null,
+    "use_snapshot": false
+  },
+  "repeats": 7
+}
