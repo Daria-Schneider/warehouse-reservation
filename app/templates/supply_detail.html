@@ -1,17 +1,21 @@
-{% extends "base.html" %}{% block body %}
-<h1>Поставка №{{ n.id_notice }} <span class="st">{{ n.status }}</span></h1>
-<p>{{ n.store }} · склад {{ n.wh }} · поставщик {{ n.supplier_name }} · ожидается {{ n.expected_date }}</p>
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<p><a href="/supplies">← Поставки</a></p>
+<h1>Поставка №{{ n.id_notice }} <span class="st" data-state="{{ n.status }}">{{ n.status }}</span></h1>
+<p>{{ n.store }} · {{ n.wh }} · {{ n.supplier_name }} · ожидается {{ n.expected_date|show }}</p>
+{% if n.external_reference %}<p>Номер импорта: {{ n.external_reference }}</p>{% endif %}
 {% if n.status == 'Пришло' %}
-<form method="post" action="/supplies/{{ n.id_notice }}/accept">
-<p>Пересчитайте товар и введите фактически принятое количество. После приёмки нехватка по ожидающим запросам закроется автоматически (FIFO).</p>
-<table><thead><tr><th>Артикул</th><th>Товар</th><th>Ожидалось</th><th>Принято</th></tr></thead><tbody>
-{% for i in items %}<tr><td>{{ i.sku }}</td><td>{{ i.name }}</td><td>{{ i.expected_qty }}</td>
-<td><input type="number" min="0" name="acc_{{ i.id_product }}" value="{{ i.expected_qty }}" required></td></tr>{% endfor %}
-</tbody></table>
-<p><button>Принять поставку</button></p></form>
+{% if not n.external_reference %}<a class="btn" href="/supplies/{{ n.id_notice }}/edit">Редактировать поставку</a>{% endif %}
+<form method="post" action="/supplies/{{ n.id_notice }}/accept" data-confirm="Подтвердить приёмку и записать движения на склад?">
+  {% include "_csrf.html" %}
+  <p>Введите фактическое количество по каждой позиции. Ноль означает, что товар не поступил.</p>
+  <div class="scroll"><table><thead><tr><th>Артикул</th><th>Товар</th><th>Ожидалось</th><th>Факт</th></tr></thead><tbody>
+  {% for i in items %}<tr><td>{{ i.sku }}</td><td>{{ i.name }}</td><td>{{ i.expected_qty }}</td>
+    <td><input aria-label="Принято {{ i.sku }}" type="number" min="0" max="2147483647" name="acc_{{ i.id_product }}" value="{{ i.expected_qty }}" required></td></tr>{% endfor %}
+  </tbody></table></div>
+  <p><button>Принять поставку</button></p>
+</form>
 {% else %}
-<table><thead><tr><th>Артикул</th><th>Товар</th><th>Ожидалось</th><th>Принято</th></tr></thead><tbody>
-{% for i in items %}<tr><td>{{ i.sku }}</td><td>{{ i.name }}</td><td>{{ i.expected_qty }}</td><td>{{ i.accepted_qty if i.accepted_qty is not none else '—' }}</td></tr>{% endfor %}
-</tbody></table>
+  {{ table([('sku','Артикул'),('name','Товар'),('expected_qty','Ожидалось'),('accepted_qty','Принято'),('difference','Отклонение')], items) }}
+  {% if n.accepted_at %}<p>Принято {{ n.accepted_at|show }} · <a href="/journal?id_notice={{ n.id_notice }}&amp;status=ACCEPT">Проводки приёмки</a> · <a href="/stock?store_id={{ n.id_store }}">Остатки магазина</a></p>{% endif %}
 {% endif %}
 {% endblock %}

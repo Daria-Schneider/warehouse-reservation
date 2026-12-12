@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a href="/refs?kind={{ kind }}">← {{ ref.listing.title }}</a></p>
+<h1>{{ 'Редактировать запись' if item else 'Добавить запись' }}</h1>
+{% if kind == 'employee' and not item %}<p>Склад: {{ emp.warehouse_name }}. Учётную запись для входа назначает администратор.</p>{% endif %}
+<form method="post" action="/refs/{{ kind }}{% if item %}/{{ item[ref.listing.key] }}{% endif %}" class="panel form-stack">
+  {% include "_csrf.html" %}
+  {% for spec in ref.fields %}
+    {% if spec.mode == 'store' and item %}
+      <p>Магазин: {{ item.store }}</p>
+    {% elif spec.mode == 'store' %}
+      <label>{{ spec.title }} <select name="{{ spec.key }}" required><option value="">Выберите</option>
+        {% for store in stores %}<option value="{{ store.id_store }}">{{ store.name }}</option>{% endfor %}
+      </select></label>
+    {% elif spec.mode == 'destination' %}
+      <label>{{ spec.title }} <select name="{{ spec.key }}" required>
+        {% for type in ('ПВЗ','Склад') %}<option {% if item and item.dest_type == type %}selected{% endif %}>{{ type }}</option>{% endfor %}
+      </select></label>
+    {% else %}
+      <label>{{ spec.title }} <input name="{{ spec.key }}" type="{{ spec.mode }}"
+        value="{{ (item[spec.key] if item else spec.default) or '' }}"
+        {% if spec.required %}required{% endif %}{% if spec.limit %} maxlength="{{ spec.limit }}"{% endif %}
+        {% if spec.mode == 'number' %}min="1" max="2147483647"{% endif %}></label>
+    {% endif %}
+  {% endfor %}
+  <div><button>Сохранить</button></div>
+</form>
+{% if item and kind == 'employee' and item.role == 'employee' %}
+  <form method="post" action="/refs/employee/{{ item.id_employee }}/active" data-confirm="Изменить доступ сотрудника?">
+    {% include "_csrf.html" %}
+    <button class="sec" name="active" value="{{ 'false' if item.is_active else 'true' }}">{{ 'Деактивировать' if item.is_active else 'Активировать' }}</button>
+  </form>
+{% elif item and kind == 'destination' %}
+  <form method="post" action="/refs/destination/{{ item.id_destination }}/delete" data-confirm="Удалить этот пункт назначения?">
+    {% include "_csrf.html" %}<button class="danger">Удалить неиспользуемый пункт</button>
+  </form>
+{% endif %}
+{% endblock %}

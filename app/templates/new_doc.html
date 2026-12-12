@@ -1,28 +1,52 @@
 {% extends "base.html" %}{% block body %}
-<h1>{{ 'Новое уведомление о поставке' if kind == 'supply' else 'Новый запрос на сборку' }}</h1>
-<p>Пока данные магазина вводит сотрудник склада; приём через Store API — следующий этап.</p>
+{% set is_supply = kind == 'supply' %}
+{% set path = '/supplies' if is_supply else '/requests' %}
+{% set ident = (document.id_notice if is_supply else document.id_request) if document else none %}
+<p><a href="{{ path }}{% if ident %}/{{ ident }}{% endif %}">← {{ 'Поставки' if is_supply else 'Запросы' }}</a></p>
+<h1>{% if document %}Редактировать {{ 'поставку' if is_supply else 'запрос' }} №{{ ident }}{% else %}{{ 'Новое уведомление о поставке' if is_supply else 'Новый запрос на сборку' }}{% endif %}</h1>
+{% if not document %}
 <form method="get" class="inline">
-  <label>Магазин
-  <select name="store" onchange="this.form.submit()">
-    <option value="">— выберите —</option>
-    {% for s in stores %}<option value="{{ s.id_store }}" {{ 'selected' if store_id == s.id_store }}>{{ s.name }}</option>{% endfor %}
+  <label>Магазин <select name="store" required>
+    <option value="">Выберите</option>
+    {% for s in stores %}<option value="{{ s.id_store }}" {% if store_id == s.id_store %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
   </select></label>
-  <noscript><button>Показать товары</button></noscript>
+  <button class="sec">Выбрать магазин</button>
 </form>
+{% else %}<p>Магазин: {{ document.store }}</p>{% endif %}
 {% if store_id %}
-<form method="post" action="/{{ 'supplies' if kind == 'supply' else 'requests' }}/new">
+<form method="post" action="{{ path }}{{ '/' ~ ident ~ '/edit' if ident else '/new' }}" data-product-editor data-store="{{ store_id }}">
+  {% include "_csrf.html" %}
   <input type="hidden" name="store" value="{{ store_id }}">
-  {% if kind == 'supply' %}
-  <p class="inline">
-    <label>Склад <select name="warehouse">{% for w in warehouses %}<option value="{{ w.id_warehouse }}">{{ w.name }}</option>{% endfor %}</select></label>
-    <label>Поставщик <input name="supplier" required></label>
-    <label>Ожидаемая дата <input type="date" name="expected" value="{{ today }}" required></label>
-  </p>{% endif %}
-  <table><thead><tr><th>Артикул</th><th>Товар</th><th>Количество</th></tr></thead><tbody>
-  {% for p in products %}<tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td><input type="number" min="0" name="qty_{{ p.id_product }}"></td></tr>
-  {% else %}<tr><td colspan="3" class="empty">У магазина нет товаров — добавьте в справочниках</td></tr>{% endfor %}
-  </tbody></table>
-  <p><button>Зарегистрировать</button></p>
+  {% if is_supply %}
+  <input type="hidden" name="warehouse" value="{{ emp.id_warehouse }}">
+  <div class="filters">
+    <span>Склад: {{ emp.warehouse_name }}</span>
+    <label>Поставщик <input name="supplier" maxlength="150" value="{{ document.supplier_name if document else '' }}" required></label>
+    <label>Ожидаемая дата <input type="date" name="expected" value="{{ document.expected_date if document else today }}" required></label>
+  </div>
+  {% endif %}
+  <h2>Товарные позиции</h2>
+  <div class="filters">
+    <label>Артикул или название <input type="search" data-product-search maxlength="120"></label>
+    <button class="sec" type="button" data-product-find>Найти товары</button>
+    <label>Товар
+      <select data-product-option>
+        <option value="">Выберите товар</option>
+        {% for p in products %}<option value="{{ p.id_product }}" data-sku="{{ p.sku }}" data-name="{{ p.name }}">{{ p.sku }} · {{ p.name }}{% if not is_supply %} · доступно {{ p.available }}{% endif %}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="button" data-product-add>Добавить позицию</button>
+    <p data-picker-message role="status"></p>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Артикул</th><th>Товар</th><th>Количество</th><th>Действия</th></tr></thead>
+  <tbody data-product-lines>
+  {% for p in items %}<tr data-product-id="{{ p.id_product }}"><td>{{ p.sku }}</td><td>{{ p.name }}</td>
+    <td><input aria-label="Количество {{ p.sku }}" type="number" min="1" max="2147483647" name="qty_{{ p.id_product }}" value="{{ p.qty }}" required></td>
+    <td><button class="sec" type="button" data-product-remove>Убрать</button></td></tr>{% endfor %}
+  {% if not items %}<tr data-no-positions><td colspan="4" class="empty">Добавьте хотя бы одну позицию</td></tr>{% endif %}
+  </tbody></table></div>
+  <p><button>{{ 'Сохранить изменения' if document else 'Зарегистрировать' }}</button></p>
+  <noscript><p>Для добавления и удаления товарных строк включите JavaScript.</p></noscript>
 </form>
 {% endif %}
 {% endblock %}

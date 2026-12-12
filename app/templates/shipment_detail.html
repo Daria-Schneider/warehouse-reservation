@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
+<p><a href="/shipments">← Накладные</a></p>
+<h1>Накладная №{{ shipment.id_shipment }} <span class="st" data-state="{{ shipment.status }}">{{ shipment.status }}</span></h1>
+<p>{{ shipment.store }} · {{ shipment.warehouse }} · {{ shipment.destination }} · {{ shipment.dest_address }}</p>
+<p>Создана {{ shipment.created_at|show }}{% if shipment.shipped_at %} · отгружена {{ shipment.shipped_at|show }}{% endif %}
+{% if shipment.id_request %} · <a href="/requests/{{ shipment.id_request }}">Инструкция №{{ shipment.id_request }}</a>{% endif %}</p>
+<h2>Состав накладной</h2>
+{{ table([('sku','Артикул'),('name','Товар'),('id_request','Запрос'),('id_reservation','Резерв'),('qty','Количество')], items, links={'id_request':'/requests/'}) }}
+{% if shipment.status in ('Сформирована','Собрана') %}
+<div class="actions">
+  {% set collect = shipment.status == 'Сформирована' %}
+  <form method="post" action="/shipments/{{ shipment.id_shipment }}/{{ 'collect' if collect else 'ship' }}"
+    data-confirm="{{ 'Подтвердить сборку накладной?' if collect else 'Подтвердить отгрузку и списание товара?' }}">
+    {% include "_csrf.html" %}<button>{{ 'Подтвердить сборку' if collect else 'Подтвердить отгрузку' }}</button>
+  </form>
+  <form method="post" action="/shipments/{{ shipment.id_shipment }}/cancel" data-confirm="Отменить накладную? Резерв сохранится.">
+    {% include "_csrf.html" %}<button class="danger">Отменить накладную</button>
+  </form>
+</div>
+{% endif %}
+{% if shipment.shipped_at %}<p><a href="/journal?id_shipment={{ shipment.id_shipment }}&amp;status=SHIP">Проводки отгрузки</a> · <a href="/stock?store_id={{ shipment.id_store }}">Остатки магазина</a></p>{% endif %}
+{% endblock %}

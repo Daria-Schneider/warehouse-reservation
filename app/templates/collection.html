@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_m.html" import filters, pager, table %}
+{% block title %}{{ col.title }} · Складской учёт{% endblock %}
+{% block body %}
+<div class="page-heading"><h1>{{ col.title }}</h1>{% if new_url %}<a class="btn" href="{{ new_url }}">{{ new_title }}</a>{% endif %}</div>
+{% block collection_header %}{% endblock %}
+{{ filters(col, result, stores, warehouses, fixed, identity_filters|default({})) }}
+{% block collection_table %}{{ table(col.columns, result.items, result, links|default({})) }}{% endblock %}
+{{ pager(result) }}
+{% endblock %}

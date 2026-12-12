@@ -1,13 +1,12 @@
-{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
-<h1>Журнал операций</h1>
-{% if recon %}<p class="flash bad">Остатки расходятся с журналом по {{ recon|length }} позициям:</p>
-{{ table([('id_stock','Остаток'),('qty','qty'),('qty_by_journal','по журналу'),('reserved','reserved'),('reserved_by_journal','по журналу')], recon) }}
-{% else %}<p class="flash ok">Сверка остатков и журнала: расхождений нет.</p>{% endif %}
-{% if overdue %}<h2>Резервы с истёкшим сроком магазина</h2>
-<p>Резерв не снимается автоматически (BR-5) — ждём решения магазина.</p>
-{{ table([('id_reservation','Резерв'),('store_name','Магазин'),('sku','Артикул'),('reserved_qty','В резерве'),('deadline','Срок истёк')], overdue) }}{% endif %}
-<h2>Движения остатков</h2>
-{{ table([('id_operation','№'),('created_at','Время'),('wh','Склад'),('sku','Артикул'),('op_type','Операция'),('qty_delta','Δ остатка'),('reserved_delta','Δ резерва'),('employee','Сотрудник'),('id_notice','Поставка'),('id_reservation','Резерв'),('id_shipment','Накладная'),('reason','Причина')], ops) }}
-<h2>Аудит изменений</h2>
-{{ table([('id_audit','№'),('changed_at','Время'),('table_name','Таблица'),('operation','Операция'),('row_id','Строка'),('new_status','Новый статус'),('employee','Кто')], audit) }}
+{% extends "collection.html" %}
+{% from "_m.html" import tabs as tab_bar %}
+{% block collection_header %}
+{{ tab_bar(tabs, 'tab', tab) }}
+{% if tab == 'operations' and identity_filters %}
+  <p>{% for key, value in identity_filters.items() %}{{ {'id_stock':'Остаток', 'id_notice':'Поставка', 'id_shipment':'Накладная'}[key] }} №{{ value }} {% endfor %}</p>
+{% endif %}
+{% if tab == 'overdue' %}<p>Резерв сохраняется до решения магазина.</p>{% endif %}
+{% if tab == 'reconciliation' and not result.total and not request.query_params.get('q') and not request.query_params.get('store_id') and not request.query_params.get('warehouse_id') %}
+  <p class="flash ok">Расхождений между остатками и журналом нет.</p>
+{% endif %}
 {% endblock %}

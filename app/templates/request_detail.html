@@ -1,15 +1,21 @@
 {% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
-<h1>Запрос на сборку №{{ q.id_request }} <span class="st">{{ q.status }}</span></h1>
-<p>{{ q.store }} · создан {{ q.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+<p><a href="/requests">← Запросы</a></p>
+<h1>{{ 'Запрос на сборку' if q.req_type == 'pick' else 'Инструкция: ' ~ (q.req_type|show('req_type')) }} №{{ q.id_request }}
+  <span class="st" data-state="{{ q.status }}">{{ q.status }}</span></h1>
+<p>{{ q.store }} · создан {{ q.created_at|show }}
+  {% if q.id_parent_request %} · <a href="/requests/{{ q.id_parent_request }}">Исходный запрос №{{ q.id_parent_request }}</a>{% endif %}
+</p>
 
+{% if q.req_type == 'pick' %}
 <h2>Позиции запроса</h2>
-{{ table([('sku','Артикул'),('name','Товар'),('ordered_qty','Заказано')], items) }}
+{{ table([('sku','Артикул'),('name','Товар'),('ordered_qty','Заказано'),('available','Доступно сейчас')], items) }}
 
 {% if q.status == 'В работе' %}
 <h2>Проверка запроса</h2>
-<form method="post" action="/requests/{{ q.id_request }}/validate" class="inline">
+<a href="/requests/{{ q.id_request }}/edit">Редактировать позиции</a>
+<form method="post" action="/requests/{{ q.id_request }}/validate" class="inline" data-confirm="Подтвердить решение по запросу?">{% include "_csrf.html" %}
   <button name="decision" value="approve">Принять и зарезервировать</button>
-  <input name="reason" placeholder="Причина отклонения">
+  <label>Причина отклонения <input name="reason" maxlength="500"></label>
   <button name="decision" value="reject" class="sec">Отклонить</button>
 </form>
 {% endif %}
@@ -19,21 +25,22 @@
 {{ table([('sku','Артикул'),('product_name','Товар'),('ordered_qty','Заказано (N)'),('reserved_qty','Зарезервировано (M)'),('shortage','Не хватает'),('shipped_qty','Отгружено'),('status','Статус')], res) }}
 {% endif %}
 
-{% if q.status == 'Выполнен' and res %}
+{% if q.status == 'Выполнен' and res|selectattr('status','equalto','Зарезервировано')|list %}
 <h2>Решение магазина</h2>
 <p>Условие отгрузки (BR-7): {{ 'выполнено' if ship_ok else 'пока не выполнено — резерв ниже минимального объёма и срок не истёк' }}.</p>
-<form method="post" action="/requests/{{ q.id_request }}/instruction" class="inline">
-  <select name="itype" id="itype">
+<form method="post" action="/requests/{{ q.id_request }}/instruction" class="inline" data-confirm="Зарегистрировать решение магазина?">{% include "_csrf.html" %}
+  <label>Решение <select name="itype" id="itype">
     <option value="wait">Ждать поставку</option><option value="ship">Отгрузить</option><option value="cancel">Отменить резерв</option>
-  </select>
-  <select name="destination"><option value="">Конечный пункт (для «Отгрузить»)</option>
-    {% for d in dests %}<option value="{{ d.id_destination }}">{{ d.dest_type }}: {{ d.name }}</option>{% endfor %}</select>
+  </select></label>
+  <label>Пункт для отгрузки <select name="destination"><option value="">Выберите</option>
+    {% for d in dests %}<option value="{{ d.id_destination }}">{{ d.dest_type }}: {{ d.name }}</option>{% endfor %}</select></label>
   <button>Зарегистрировать инструкцию</button>
 </form>
 {% endif %}
 
 {% if instr %}
 <h2>Инструкции магазина</h2>
-{{ table([('id_request','№'),('req_type','Тип'),('status','Статус'),('destination','Конечный пункт'),('shipments','Накладные')], instr) }}
+{{ table([('id_request','№'),('req_type','Тип'),('status','Статус'),('destination','Конечный пункт'),('shipments','Накладные')], instr, links={'id_request':'/requests/'}) }}
+{% endif %}
 {% endif %}
 {% endblock %}

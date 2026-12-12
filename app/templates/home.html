@@ -1,11 +1,17 @@
 {% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
-<h1>Остатки на складах</h1>
+<h1>Сводка склада</h1>
+<p>{{ emp.warehouse_name }} · {{ stock_totals.positions }} позиций</p>
 <div class="stats">
-  <a href="/supplies"><b>{{ counts.supplies }}</b> ждут приёмки</a>
-  <a href="/requests"><b>{{ counts.requests }}</b> запросов на проверке</a>
-  <a href="/shipments"><b>{{ counts.ship_tasks }}</b> готовы к накладной</a>
+  <a href="/stock"><b>{{ stock_totals.qty }}</b> на складе</a>
+  <a href="/stock"><b>{{ stock_totals.reserved }}</b> в резерве</a>
+  <a href="/stock"><b>{{ stock_totals.available }}</b> доступно</a>
+  <a href="/supplies?status=Пришло"><b>{{ counts.supplies }}</b> поставок к приёмке</a>
+  <a href="/requests?status=В%20работе"><b>{{ counts.requests }}</b> запросов в работе</a>
+  <a href="/shipments?tab=tasks"><b>{{ counts.ship_tasks }}</b> инструкций к оформлению</a>
   <a href="/shipments"><b>{{ counts.shipments }}</b> накладных в работе</a>
-  <a href="/journal"><b>{{ counts.overdue }}</b> резервов с истёкшим сроком</a>
+  <a href="/journal?tab=overdue"><b>{{ counts.overdue }}</b> просроченных резервов</a>
 </div>
-{{ table([('wh','Склад'),('store','Магазин'),('sku','Артикул'),('name','Товар'),('qty','На складе'),('reserved','В резерве'),('available','Доступно')], stock) }}
+<h2>Последние складские операции</h2>
+{{ table([('id_operation','№'),('created_at','Дата'),('sku','Артикул'),('op_type','Операция'),('qty_delta','Количество Δ'),('reserved_delta','Резерв Δ')], latest) }}
+<p><a href="/journal">Открыть журнал</a></p>
 {% endblock %}

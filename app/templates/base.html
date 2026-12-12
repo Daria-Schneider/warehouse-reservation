@@ -1,23 +1,24 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Склад{% endblock %}</title>
-<link rel="stylesheet" href="/static/style.css"></head>
+<title>{% block title %}Складской учёт{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/forms.js" defer></script></head>
 <body>
 <header>
-  <strong>Складской учёт</strong>
+  <a class="brand" href="/">Складской учёт</a>
   {% if emp %}
-  <nav>
-    <a href="/">Остатки</a><a href="/supplies">Поставки</a><a href="/requests">Запросы</a>
-    <a href="/shipments">Накладные</a><a href="/stock">Инвентаризация</a>
-    <a href="/journal">Журнал</a><a href="/reports">Отчёты</a><a href="/refs">Справочники</a>
+  <nav aria-label="Основное меню">
+    {% for path, title in [('/','Сводка'),('/supplies','Поставки'),('/requests','Запросы'),('/shipments','Накладные'),('/stock','Инвентаризация'),('/journal','Журнал'),('/reports','Отчёты'),('/analytics','Аналитика'),('/refs','Справочники')] %}
+      <a href="{{ path }}" {% if request.url.path == path or (path != '/' and request.url.path.startswith(path ~ '/')) %}aria-current="page"{% endif %}>{{ title }}</a>
+    {% endfor %}
   </nav>
-  <span class="who">{{ emp.full_name }} · {{ 'менеджер' if emp.role == 'manager' else 'сотрудник' }} · {{ emp.warehouse_name }}
-    <a href="/logout">Сменить</a></span>
+  <span class="who">{{ emp.full_name }} · {{ emp.role|show('role') }} · {{ emp.warehouse_name }}</span>
+  <form method="post" action="/logout" class="inline">{% include "_csrf.html" %}<button class="sec">Выйти</button></form>
   {% endif %}
 </header>
 <main>
-  {% if msg %}<p class="flash ok">{{ msg }}</p>{% endif %}
-  {% if err %}<p class="flash bad">{{ err }}</p>{% endif %}
+  {% if msg %}<p class="flash ok" role="status">{{ msg }}</p>{% endif %}
+  {% if err %}<p class="flash bad" role="alert">{{ err }}</p>{% endif %}
   {% block body %}{% endblock %}
 </main></body></html>

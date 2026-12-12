@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set names = {'notice_id':'Поставка','request_id':'Запрос','shipment_id':'Накладная','product_id':'Товар',
+  'sku':'Артикул','expected_qty':'Ожидалось','accepted_qty':'Принято','difference_qty':'Разница',
+  'items':'Позиции поставки','re_reserved':'Дорезервирование','added':'Добавлено в резерв','reservation_id':'Резерв',
+  'lines':'Позиции','ordered':'Запрошено','reserved':'Зарезервировано','shortage':'Дефицит',
+  'reason':'Причина','released':'Освобождено','destination':'Пункт назначения','shipped':'Отгружено'} %}
+{% macro content(value) %}
+  {% if value is mapping %}
+    <dl class="report-fields">
+      {% for key, entry in value.items() %}<dt>{{ names.get(key, key|replace('_',' ')) }}</dt><dd>{{ content(entry) }}</dd>{% endfor %}
+    </dl>
+  {% elif value is sequence and value is not string %}
+    {% if value %}<ol class="report-items">{% for entry in value %}<li>{{ content(entry) }}</li>{% endfor %}</ol>{% else %}Нет позиций{% endif %}
+  {% else %}{{ value|show }}{% endif %}
+{% endmacro %}
+{% block body %}
+<p><a href="/reports">← Отчёты магазинам</a></p>
+<h1>{{ report.report_type|show('report_type') }} · №{{ report.id_report }}</h1>
+<p>{{ report.store }} · {{ report.created_at|show }}
+{% if report.id_request %} · <a href="/requests/{{ report.id_request }}">Запрос №{{ report.id_request }}</a>{% endif %}
+{% if report.id_notice %} · <a href="/supplies/{{ report.id_notice }}">Поставка №{{ report.id_notice }}</a>{% endif %}</p>
+<section class="panel">{{ content(report.content) }}</section>
+{% endblock %}

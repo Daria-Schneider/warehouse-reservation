@@ -1,5 +1,2 @@
-{% extends "base.html" %}{% from "_m.html" import table %}{% block body %}
-<h1>Отчёты магазинам</h1>
-<p>Отчёты формируются при приёмке, резервировании, отмене и отгрузке и не изменяются. Отправку по email добавим вместе с Worker.</p>
-{{ table([('id_report','№'),('created_at','Сформирован'),('store','Магазин'),('report_type','Тип'),('id_request','Запрос'),('id_notice','Поставка'),('content','Содержимое')], reports) }}
-{% endblock %}
+{% extends "collection.html" %}
+{% block collection_header %}<p>Откройте номер отчёта, чтобы посмотреть позиции и результаты операции.</p>{% endblock %}

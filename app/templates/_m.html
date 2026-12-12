@@ -1,8 +1,84 @@
-{% macro table(cols, rows) %}
+{% macro table(cols, records, result=none, links={}) %}
 <div class="scroll"><table>
-<thead><tr>{% for k, t in cols %}<th>{{ t }}</th>{% endfor %}</tr></thead>
-<tbody>
-{% for r in rows %}<tr>{% for k, t in cols %}<td>{% if k == 'status' %}<span class="st">{{ r[k] }}</span>{% else %}{{ r[k] if r[k] is not none else '' }}{% endif %}</td>{% endfor %}</tr>
-{% else %}<tr><td colspan="{{ cols|length }}" class="empty">Записей пока нет</td></tr>{% endfor %}
-</tbody></table></div>
+  <thead><tr>{% for key, title in cols %}
+    <th scope="col"{% if result and result.sort == key %} aria-sort="{{ 'ascending' if result.direction == 'asc' else 'descending' }}"{% endif %}>
+      {% if result %}<a href="{{ result.order_link(key) }}">{{ title }}{% if result.sort == key %} {{ '↑' if result.direction == 'asc' else '↓' }}{% endif %}</a>{% else %}{{ title }}{% endif %}
+    </th>
+  {% endfor %}{% if caller is defined %}<th scope="col">Действия</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for record in records %}
+    <tr>{% for key, title in cols %}<td>
+      {% set value = record[key] %}
+      {% if key == 'status' or (key == 'new_status' and value) %}<span class="st" data-state="{{ value }}">{{ value }}</span>
+      {% elif key in links and value is not none %}<a href="{{ links[key] }}{{ value }}">{{ value }}</a>
+      {% else %}{{ value|show(key) }}{% endif %}
+    </td>{% endfor %}{% if caller is defined %}<td class="table-actions">{{ caller(record) }}</td>{% endif %}</tr>
+  {% else %}<tr><td colspan="{{ cols|length + (1 if caller is defined else 0) }}" class="empty">Записей пока нет</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+
+{% macro options(key, title, choices, value_key, label_key, current) %}
+<label>{{ title }}
+  <select name="{{ key }}">
+    <option value="">Все</option>
+    {% for item in choices %}<option value="{{ item[value_key] }}" {% if item[value_key]|string == current|string %}selected{% endif %}>{{ item[label_key] }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro sizes(current) %}
+<label>На странице
+  <select name="size">
+    {% for size in page_sizes %}<option value="{{ size }}" {% if size == current %}selected{% endif %}>{{ size }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro filters(col, result, stores, warehouses, fixed, identities={}) %}
+<form method="get" action="{{ result.url }}" class="filters">
+  {% for key,value in fixed.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  {% for key,value in identities.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  <input type="hidden" name="sort" value="{{ result.sort }}"><input type="hidden" name="direction" value="{{ result.direction }}">
+  <label>Поиск <input type="search" name="q" value="{{ result.query.get('q','') }}" maxlength="120"></label>
+  {% if col.warehouse %}{{ options('warehouse_id', 'Склад', warehouses, 'id_warehouse', 'name', result.query.get('warehouse_id')) }}{% endif %}
+  {% if col.store %}{{ options('store_id', 'Магазин', stores, 'id_store', 'name', result.query.get('store_id')) }}{% endif %}
+  {% if col.states %}
+    <label>Статус или тип
+      <select name="status"><option value="">Все</option>
+        {% set state_key = 'op_type' if col.state.endswith('.op_type') else ('report_type' if col.state.endswith('.report_type') else ('operation' if col.state.endswith('.operation') else 'status')) %}
+        {% for state in col.states %}<option value="{{ state }}" {% if result.query.get('status') == state %}selected{% endif %}>{{ ('Активен' if state == 'true' else 'Неактивен') if state in ('true','false') else state|show(state_key) }}</option>{% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  {% if col.date_column %}
+    <label>{{ col.date_label }} с <input type="date" name="date_from" value="{{ result.query.get('date_from','') }}"></label>
+    <label>По включительно <input type="date" name="date_to" value="{{ result.query.get('date_to','') }}"></label>
+  {% endif %}
+  {{ sizes(result.size) }}
+  <div class="actions"><button>Применить</button><a href="{{ result.url }}{% if fixed %}?{{ fixed|urlencode }}{% endif %}">Сбросить</a></div>
+</form>
+{% endmacro %}
+
+{% macro pager(result) %}
+<div class="pagination">
+  <span>Найдено: <strong data-total="{{ result.total }}">{{ result.total }}</strong></span>
+  <nav aria-label="Страницы">
+    {% if result.number > 1 %}
+      <a href="{{ result.link(1) }}">Первая</a><a href="{{ result.link(result.number - 1) }}">Назад</a>
+    {% endif %}
+    <span>Страница {{ result.number }} из {{ result.pages }}</span>
+    {% if result.number < result.pages %}
+      <a href="{{ result.link(result.number + 1) }}">Далее</a><a href="{{ result.link(result.pages) }}">Последняя</a>
+    {% endif %}
+  </nav>
+</div>
+{% endmacro %}
+
+{% macro tabs(items, key, active) %}
+<nav class="tabs" aria-label="Разделы страницы">
+  {% for id, item in items.items() %}
+    <a href="?{{ key }}={{ id }}" {% if active == id %}aria-current="page"{% endif %}>{{ item.title }}</a>
+  {% endfor %}
+</nav>
 {% endmacro %}
