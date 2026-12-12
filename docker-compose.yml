@@ -1,16 +1,52 @@
+name: warehouse_course
 services:
   db:
-    image: postgres:16
-    container_name: warehouse_db
+    image: postgres:16.15
     environment:
-      POSTGRES_DB: warehouse
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
-    ports:
-      - "5433:5432"
+      POSTGRES_USER: warehouse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: warehouse_demo
+    ports: ["127.0.0.1:${DB_HOST_PORT:-5433}:5432"]
     volumes:
-      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - pgdata:/var/lib/postgresql/data
-
+      - ./db/compose_init.sql:/docker-entrypoint-initdb.d/10-warehouse.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "warehouse", "-d", "warehouse_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+    restart: unless-stopped
+  migrate:
+    image: warehouse-course-app:local
+    build: .
+    command: ["python", "-m", "scripts.compose_init"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      WAREHOUSE_MIGRATOR_PASSWORD: ${WAREHOUSE_MIGRATOR_PASSWORD:-}
+      WAREHOUSE_APP_PASSWORD: ${WAREHOUSE_APP_PASSWORD:-}
+      WAREHOUSE_DEMO: ${WAREHOUSE_DEMO:-true}
+      WAREHOUSE_CLERK_PASSWORD: ${WAREHOUSE_CLERK_PASSWORD:-}
+      WAREHOUSE_MANAGER_PASSWORD: ${WAREHOUSE_MANAGER_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+  web:
+    image: warehouse-course-app:local
+    pull_policy: never
+    environment:
+      WAREHOUSE_APP_PASSWORD: ${WAREHOUSE_APP_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:${WEB_HOST_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+    restart: unless-stopped
 volumes:
   pgdata:

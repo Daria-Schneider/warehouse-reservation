@@ -1,49 +1,17 @@
-# Локальная конфигурация и секреты
 .env
 .env.*
 !.env.example
-.pgpass
-pgpass.conf
-
-# Python
 .venv/
 venv/
-env/
-ENV/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.cache/
 .coverage
 htmlcov/
-
-# Временные файлы и кеши редакторов
-~$*.doc*
-.~lock.*#
-*.tmp
-*.temp
-*.asd
-*.wbk
-*.bak
-Thumbs.db
-.DS_Store
-
-# Логи
 *.log
-logs/
-
-# Резервные копии PostgreSQL
-backups/
 *.dump
 *.backup
 *.pgdump
 *.sql.gz
-*.sql.bak
-dump.sql
-backup.sql
-pg_dump.sql
-backup_*.sql
-*_backup.sql
-*_dump.sql
+backups/
+performance/runs/
