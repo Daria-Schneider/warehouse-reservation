@@ -168,8 +168,8 @@ def paginate(request, statement, params, columns, default_key, *, default_direct
         sql.SQL("{} {} NULLS LAST").format(sql.Identifier(key), sql.SQL(direction.upper())),
         *(sql.SQL("{} ASC NULLS LAST").format(sql.Identifier(name)) for name in tie if name != key),
     ])
-    # Данные и число строк считаются в одном снимке PostgreSQL.
-    # Если номер страницы слишком большой, используется последняя страница.
+    # Вычисление коллекции и её размера согласовано внутри одного снимка PostgreSQL.
+    # LATERAL ограничивает слишком большой номер последней существующей страницей.
     statement = sql.SQL("""
         WITH matched AS MATERIALIZED ({}),
         total AS (

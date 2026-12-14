@@ -1,4 +1,4 @@
--- Текущие остатки, резервы и доступное количество.
+-- 01. Текущие складские остатки. Интервал дат к текущему состоянию неприменим.
 SELECT w.code AS warehouse, st.name AS store, p.sku, p.name AS product,
        a.qty, a.reserved, a.available
 FROM stock_available a

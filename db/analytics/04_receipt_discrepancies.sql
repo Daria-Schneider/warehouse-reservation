@@ -1,4 +1,4 @@
--- Расхождения плана и факта приёмки, отдельно недостача и излишек.
+-- 04. Сверка факта приёмки с уведомлениями. Недостача и излишек отдельно.
 SELECT w.code AS warehouse, st.name AS store, p.sku, p.name AS product,
        count(*) AS received_lines,
        sum(i.expected_qty) AS expected_qty, sum(i.accepted_qty) AS accepted_qty,

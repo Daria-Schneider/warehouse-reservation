@@ -138,7 +138,7 @@ def list_page(request, emp, collection, *, template="collection.html", preset=""
                 stores=store_options() if collection.store else (), fixed=fixed or {}, **extra)
 
 
-# Вход и выход из системы
+# ------------------------------ вход ------------------------------
 @app.get("/login")
 def login_form(request: Request):
     return login_page(request)
@@ -174,7 +174,7 @@ def logout(request: Request):
     return response
 
 
-# Главная страница
+# ------------------------------ главная ------------------------------
 @app.get("/")
 def home(request: Request):
     emp = current(request)
@@ -192,7 +192,7 @@ def home(request: Request):
     return page(request, "home.html", emp, counts=counts, stock_totals=stock_totals, latest=latest)
 
 
-# Поставки и приёмка
+# ------------------------------ поставки ------------------------------
 @app.get("/supplies")
 def supplies(request: Request):
     emp = current(request)
@@ -288,7 +288,7 @@ def supply_update(request: Request, id_notice: int, form=Depends(form_data)):
     return go(f"/supplies/{id_notice}", msg="Поставка изменена.")
 
 
-# Запросы магазинов и резервирование
+# ------------------------------ запросы ------------------------------
 @app.get("/requests")
 def requests_list(request: Request):
     emp = current(request)
@@ -381,7 +381,7 @@ def request_instruction(request: Request, id_request: int, itype: str = Form(...
                   "Инструкция магазина зарегистрирована.")
 
 
-# Накладные и отгрузка
+# ------------------------------ накладные ------------------------------
 @app.get("/shipments")
 def shipments(request: Request, tab: str = "invoices"):
     emp = current(request)
@@ -434,7 +434,7 @@ def shipment_action(request: Request, id_shipment: int, action: str):
                   (id_shipment, action), messages[action])
 
 
-# Остатки, инвентаризация, журнал и отчёты
+# ------------------------------ остатки и журналы ------------------------------
 @app.get("/stock")
 def stock_page(request: Request):
     emp = current(request)
@@ -487,7 +487,7 @@ def report_detail(request: Request, id_report: int):
     return page(request, "report_detail.html", emp, report=report)
 
 
-# Аналитические отчёты
+# ------------------------------ аналитика ------------------------------
 @app.get("/analytics")
 def analytics(
     request: Request, report: int = 1, date_from: str = "", date_to: str = "",
@@ -532,7 +532,7 @@ def analytics(
                 product_q=product_q, result=result, refreshed_at=refreshed_at)
 
 
-# Управление справочниками
+# ------------------------------ справочники ------------------------------
 @app.get("/refs")
 def refs(request: Request, kind: str = "store"):
     emp = current(request)

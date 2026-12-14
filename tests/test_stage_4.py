@@ -13,7 +13,7 @@ from app.analytics import REPORTS, report_statement
 from conftest import TEST_DSN, seed_reference_data
 from dataset import dataset_marker, open_test_connection, use_dataset
 from migrate import install
-from test_stage_2 import access_data, web  # Фикстуры ограниченных ролей и HTTP-сервера
+from test_stage_2 import access_data, web  # pytest fixtures for real restricted roles and HTTP
 
 
 START = date(2026, 1, 2)
@@ -223,7 +223,7 @@ def test_snapshot_is_filtered_by_real_staff_and_store_roles(db, access_data, res
             else:
                 assert scalar(conn, "SELECT count(*) FROM warehouse_daily_stock_snapshot(NULL,%s,NULL,date '2100-01-01')",
                               3-store) == 0
-    with restricted("app") as conn:  # Без веб-сессии
+    with restricted("app") as conn:  # no web session
         assert scalar(conn, "SELECT warehouse_analytics_refreshed_at()") is None
         assert scalar(conn, "SELECT count(*) FROM warehouse_daily_stock_snapshot(NULL,NULL,NULL,date '2100-01-01')") == 0
 

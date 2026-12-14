@@ -45,4 +45,6 @@ CREATE POLICY p_op       ON stock_operation FOR SELECT TO store_app USING (
 
 GRANT SELECT ON product, supply_notice, supply_item, request, request_item, reservation,
                 stock, shipment, shipment_item, report, stock_operation, store TO store_app;
-GRANT USAGE ON SCHEMA public TO store_app;
+DO $$ BEGIN
+    EXECUTE format('GRANT USAGE ON SCHEMA %I TO store_app', current_schema());
+END $$;

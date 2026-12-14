@@ -1,4 +1,4 @@
--- Активные резервы с нехваткой в порядке поступления запросов.
+-- 02. Очередь активного дефицита по дате поступления запроса.
 SELECT row_number() OVER (ORDER BY q.created_at, r.id_reservation) AS queue_position,
        w.code AS warehouse, st.name AS store, r.sku, r.product_name AS product,
        r.id_request, r.ordered_qty, r.reserved_qty, r.shortage,

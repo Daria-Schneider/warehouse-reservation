@@ -1,4 +1,4 @@
--- Дневная динамика остатков с учётом движений до начала периода (UTC).
+-- 08. Дневные остатки UTC по проводкам до и внутри выбранного интервала.
 WITH parameters AS (
     SELECT %(date_from)s::date AS date_from, %(date_to)s::date AS date_to,
            %(warehouse_id)s::int AS id_warehouse, %(store_id)s::int AS id_store,

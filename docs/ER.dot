@@ -1,0 +1,205 @@
+digraph warehouse {
+  graph [rankdir=LR, bgcolor="#F4F7FA", fontname="DejaVu Sans", fontsize=20, pad=0.25,
+         nodesep=0.27, ranksep=0.92, splines=polyline, labelloc=t,
+         label="Складской учёт и резервирование • предметная схема PostgreSQL
+PK — первичный ключ · FK — внешний ключ · UQ — уникальный столбец · ? — допускает NULL
+Остаток ≥ резерв ≥ 0 · Отгружено ≤ зарезервировано ≤ запрошено", dpi=155];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#637D91", arrowsize=0.65, penwidth=1.15];
+  warehouse [label=<<TABLE BORDER="1" COLOR="#19445F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#19445F"><FONT COLOR="white"><B>warehouse</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_warehouse_in"><FONT COLOR="#19445F">PK</FONT></TD><TD ALIGN="LEFT">id_warehouse</TD><TD ALIGN="LEFT" PORT="id_warehouse_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="code_in"><FONT COLOR="#19445F">UQ</FONT></TD><TD ALIGN="LEFT">code</TD><TD ALIGN="LEFT" PORT="code_out"><FONT COLOR="#526573">varchar(20)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="name_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT" PORT="name_out"><FONT COLOR="#526573">varchar(100)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="address_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">address</TD><TD ALIGN="LEFT" PORT="address_out"><FONT COLOR="#526573">varchar(255)</FONT></TD></TR>
+  </TABLE>>];
+  store [label=<<TABLE BORDER="1" COLOR="#19445F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#19445F"><FONT COLOR="white"><B>store</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_store_in"><FONT COLOR="#19445F">PK</FONT></TD><TD ALIGN="LEFT">id_store</TD><TD ALIGN="LEFT" PORT="id_store_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="name_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT" PORT="name_out"><FONT COLOR="#526573">varchar(150)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="inn_in"><FONT COLOR="#19445F">UQ</FONT></TD><TD ALIGN="LEFT">inn</TD><TD ALIGN="LEFT" PORT="inn_out"><FONT COLOR="#526573">varchar(12)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="email_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">email</TD><TD ALIGN="LEFT" PORT="email_out"><FONT COLOR="#526573">varchar(150)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="phone_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">phone ?</TD><TD ALIGN="LEFT" PORT="phone_out"><FONT COLOR="#526573">varchar(30)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="min_ship_qty_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">min_ship_qty</TD><TD ALIGN="LEFT" PORT="min_ship_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="ship_deadline_h_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">ship_deadline_h</TD><TD ALIGN="LEFT" PORT="ship_deadline_h_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+  </TABLE>>];
+  employee [label=<<TABLE BORDER="1" COLOR="#19445F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#19445F"><FONT COLOR="white"><B>employee</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_employee_in"><FONT COLOR="#19445F">PK</FONT></TD><TD ALIGN="LEFT">id_employee</TD><TD ALIGN="LEFT" PORT="id_employee_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_warehouse_in"><FONT COLOR="#19445F">FK</FONT></TD><TD ALIGN="LEFT">id_warehouse</TD><TD ALIGN="LEFT" PORT="id_warehouse_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="full_name_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">full_name</TD><TD ALIGN="LEFT" PORT="full_name_out"><FONT COLOR="#526573">varchar(150)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="role_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">role</TD><TD ALIGN="LEFT" PORT="role_out"><FONT COLOR="#526573">varchar(10)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="is_active_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">is_active</TD><TD ALIGN="LEFT" PORT="is_active_out"><FONT COLOR="#526573">boolean</FONT></TD></TR>
+  </TABLE>>];
+  product [label=<<TABLE BORDER="1" COLOR="#19445F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#19445F"><FONT COLOR="white"><B>product</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_product_in"><FONT COLOR="#19445F">PK</FONT></TD><TD ALIGN="LEFT">id_product</TD><TD ALIGN="LEFT" PORT="id_product_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_store_in"><FONT COLOR="#19445F">FK</FONT></TD><TD ALIGN="LEFT">id_store</TD><TD ALIGN="LEFT" PORT="id_store_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="sku_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">sku</TD><TD ALIGN="LEFT" PORT="sku_out"><FONT COLOR="#526573">varchar(50)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="name_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT" PORT="name_out"><FONT COLOR="#526573">varchar(200)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="unit_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">unit</TD><TD ALIGN="LEFT" PORT="unit_out"><FONT COLOR="#526573">varchar(10)</FONT></TD></TR>
+  </TABLE>>];
+  destination [label=<<TABLE BORDER="1" COLOR="#19445F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#19445F"><FONT COLOR="white"><B>destination</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_destination_in"><FONT COLOR="#19445F">PK</FONT></TD><TD ALIGN="LEFT">id_destination</TD><TD ALIGN="LEFT" PORT="id_destination_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="dest_type_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">dest_type</TD><TD ALIGN="LEFT" PORT="dest_type_out"><FONT COLOR="#526573">varchar(10)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="name_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT" PORT="name_out"><FONT COLOR="#526573">varchar(150)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="address_in"><FONT COLOR="#19445F"> </FONT></TD><TD ALIGN="LEFT">address</TD><TD ALIGN="LEFT" PORT="address_out"><FONT COLOR="#526573">varchar(255)</FONT></TD></TR>
+  </TABLE>>];
+  stock [label=<<TABLE BORDER="1" COLOR="#225A49" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#225A49"><FONT COLOR="white"><B>stock</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_stock_in"><FONT COLOR="#225A49">PK</FONT></TD><TD ALIGN="LEFT">id_stock</TD><TD ALIGN="LEFT" PORT="id_stock_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_warehouse_in"><FONT COLOR="#225A49">FK</FONT></TD><TD ALIGN="LEFT">id_warehouse</TD><TD ALIGN="LEFT" PORT="id_warehouse_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_product_in"><FONT COLOR="#225A49">FK</FONT></TD><TD ALIGN="LEFT">id_product</TD><TD ALIGN="LEFT" PORT="id_product_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="qty_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">qty</TD><TD ALIGN="LEFT" PORT="qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="reserved_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">reserved</TD><TD ALIGN="LEFT" PORT="reserved_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="updated_at_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT" PORT="updated_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+  </TABLE>>];
+  supply_notice [label=<<TABLE BORDER="1" COLOR="#225A49" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#225A49"><FONT COLOR="white"><B>supply_notice</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_notice_in"><FONT COLOR="#225A49">PK</FONT></TD><TD ALIGN="LEFT">id_notice</TD><TD ALIGN="LEFT" PORT="id_notice_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_store_in"><FONT COLOR="#225A49">FK</FONT></TD><TD ALIGN="LEFT">id_store</TD><TD ALIGN="LEFT" PORT="id_store_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="supplier_name_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">supplier_name</TD><TD ALIGN="LEFT" PORT="supplier_name_out"><FONT COLOR="#526573">varchar(150)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_warehouse_in"><FONT COLOR="#225A49">FK</FONT></TD><TD ALIGN="LEFT">id_warehouse</TD><TD ALIGN="LEFT" PORT="id_warehouse_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="expected_date_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">expected_date</TD><TD ALIGN="LEFT" PORT="expected_date_out"><FONT COLOR="#526573">date</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="status_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">status</TD><TD ALIGN="LEFT" PORT="status_out"><FONT COLOR="#526573">varchar(15)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="created_at_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT" PORT="created_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="accepted_at_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">accepted_at ?</TD><TD ALIGN="LEFT" PORT="accepted_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_employee_in"><FONT COLOR="#225A49">FK</FONT></TD><TD ALIGN="LEFT">id_employee ?</TD><TD ALIGN="LEFT" PORT="id_employee_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="external_reference_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">external_reference ?</TD><TD ALIGN="LEFT" PORT="external_reference_out"><FONT COLOR="#526573">varchar(64)</FONT></TD></TR>
+  </TABLE>>];
+  supply_item [label=<<TABLE BORDER="1" COLOR="#225A49" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#225A49"><FONT COLOR="white"><B>supply_item</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_notice_in"><FONT COLOR="#225A49">PK/FK</FONT></TD><TD ALIGN="LEFT">id_notice</TD><TD ALIGN="LEFT" PORT="id_notice_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_product_in"><FONT COLOR="#225A49">PK/FK</FONT></TD><TD ALIGN="LEFT">id_product</TD><TD ALIGN="LEFT" PORT="id_product_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="expected_qty_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">expected_qty</TD><TD ALIGN="LEFT" PORT="expected_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="accepted_qty_in"><FONT COLOR="#225A49"> </FONT></TD><TD ALIGN="LEFT">accepted_qty ?</TD><TD ALIGN="LEFT" PORT="accepted_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+  </TABLE>>];
+  request [label=<<TABLE BORDER="1" COLOR="#694633" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#694633"><FONT COLOR="white"><B>request</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_request_in"><FONT COLOR="#694633">PK</FONT></TD><TD ALIGN="LEFT">id_request</TD><TD ALIGN="LEFT" PORT="id_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_store_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_store</TD><TD ALIGN="LEFT" PORT="id_store_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="req_type_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">req_type</TD><TD ALIGN="LEFT" PORT="req_type_out"><FONT COLOR="#526573">varchar(10)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_parent_request_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_parent_request ?</TD><TD ALIGN="LEFT" PORT="id_parent_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_destination_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_destination ?</TD><TD ALIGN="LEFT" PORT="id_destination_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="status_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">status</TD><TD ALIGN="LEFT" PORT="status_out"><FONT COLOR="#526573">varchar(15)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_employee_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_employee ?</TD><TD ALIGN="LEFT" PORT="id_employee_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="created_at_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT" PORT="created_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_warehouse_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_warehouse ?</TD><TD ALIGN="LEFT" PORT="id_warehouse_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+  </TABLE>>];
+  request_item [label=<<TABLE BORDER="1" COLOR="#694633" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#694633"><FONT COLOR="white"><B>request_item</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_request_in"><FONT COLOR="#694633">PK/FK</FONT></TD><TD ALIGN="LEFT">id_request</TD><TD ALIGN="LEFT" PORT="id_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_product_in"><FONT COLOR="#694633">PK/FK</FONT></TD><TD ALIGN="LEFT">id_product</TD><TD ALIGN="LEFT" PORT="id_product_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="ordered_qty_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">ordered_qty</TD><TD ALIGN="LEFT" PORT="ordered_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+  </TABLE>>];
+  reservation [label=<<TABLE BORDER="1" COLOR="#694633" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#694633"><FONT COLOR="white"><B>reservation</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_reservation_in"><FONT COLOR="#694633">PK</FONT></TD><TD ALIGN="LEFT">id_reservation</TD><TD ALIGN="LEFT" PORT="id_reservation_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_request_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_request</TD><TD ALIGN="LEFT" PORT="id_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_stock_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_stock</TD><TD ALIGN="LEFT" PORT="id_stock_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="ordered_qty_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">ordered_qty</TD><TD ALIGN="LEFT" PORT="ordered_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="reserved_qty_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">reserved_qty</TD><TD ALIGN="LEFT" PORT="reserved_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="shipped_qty_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">shipped_qty</TD><TD ALIGN="LEFT" PORT="shipped_qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="status_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">status</TD><TD ALIGN="LEFT" PORT="status_out"><FONT COLOR="#526573">varchar(15)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_decision_request_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_decision_request ?</TD><TD ALIGN="LEFT" PORT="id_decision_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="created_at_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT" PORT="created_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+  </TABLE>>];
+  shipment [label=<<TABLE BORDER="1" COLOR="#694633" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#694633"><FONT COLOR="white"><B>shipment</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_shipment_in"><FONT COLOR="#694633">PK</FONT></TD><TD ALIGN="LEFT">id_shipment</TD><TD ALIGN="LEFT" PORT="id_shipment_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_store_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_store</TD><TD ALIGN="LEFT" PORT="id_store_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_request_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_request ?</TD><TD ALIGN="LEFT" PORT="id_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_destination_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_destination</TD><TD ALIGN="LEFT" PORT="id_destination_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_employee_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_employee</TD><TD ALIGN="LEFT" PORT="id_employee_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="dest_address_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">dest_address</TD><TD ALIGN="LEFT" PORT="dest_address_out"><FONT COLOR="#526573">varchar(255)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="status_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">status</TD><TD ALIGN="LEFT" PORT="status_out"><FONT COLOR="#526573">varchar(15)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="created_at_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT" PORT="created_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="shipped_at_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">shipped_at ?</TD><TD ALIGN="LEFT" PORT="shipped_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_warehouse_in"><FONT COLOR="#694633">FK</FONT></TD><TD ALIGN="LEFT">id_warehouse</TD><TD ALIGN="LEFT" PORT="id_warehouse_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+  </TABLE>>];
+  shipment_item [label=<<TABLE BORDER="1" COLOR="#694633" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#694633"><FONT COLOR="white"><B>shipment_item</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_shipment_in"><FONT COLOR="#694633">PK/FK</FONT></TD><TD ALIGN="LEFT">id_shipment</TD><TD ALIGN="LEFT" PORT="id_shipment_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_reservation_in"><FONT COLOR="#694633">PK/FK</FONT></TD><TD ALIGN="LEFT">id_reservation</TD><TD ALIGN="LEFT" PORT="id_reservation_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="qty_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">qty</TD><TD ALIGN="LEFT" PORT="qty_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="is_active_in"><FONT COLOR="#694633"> </FONT></TD><TD ALIGN="LEFT">is_active</TD><TD ALIGN="LEFT" PORT="is_active_out"><FONT COLOR="#526573">boolean</FONT></TD></TR>
+  </TABLE>>];
+  report [label=<<TABLE BORDER="1" COLOR="#4F456C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#4F456C"><FONT COLOR="white"><B>report</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_report_in"><FONT COLOR="#4F456C">PK</FONT></TD><TD ALIGN="LEFT">id_report</TD><TD ALIGN="LEFT" PORT="id_report_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_store_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_store</TD><TD ALIGN="LEFT" PORT="id_store_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="report_type_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">report_type</TD><TD ALIGN="LEFT" PORT="report_type_out"><FONT COLOR="#526573">varchar(30)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_request_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_request ?</TD><TD ALIGN="LEFT" PORT="id_request_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_notice_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_notice ?</TD><TD ALIGN="LEFT" PORT="id_notice_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_employee_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_employee ?</TD><TD ALIGN="LEFT" PORT="id_employee_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="content_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">content</TD><TD ALIGN="LEFT" PORT="content_out"><FONT COLOR="#526573">jsonb</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="created_at_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT" PORT="created_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+  </TABLE>>];
+  stock_operation [label=<<TABLE BORDER="1" COLOR="#4F456C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#4F456C"><FONT COLOR="white"><B>stock_operation</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_operation_in"><FONT COLOR="#4F456C">PK</FONT></TD><TD ALIGN="LEFT">id_operation</TD><TD ALIGN="LEFT" PORT="id_operation_out"><FONT COLOR="#526573">bigint</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_stock_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_stock</TD><TD ALIGN="LEFT" PORT="id_stock_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_employee_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_employee ?</TD><TD ALIGN="LEFT" PORT="id_employee_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="op_type_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">op_type</TD><TD ALIGN="LEFT" PORT="op_type_out"><FONT COLOR="#526573">varchar(20)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="qty_delta_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">qty_delta</TD><TD ALIGN="LEFT" PORT="qty_delta_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="reserved_delta_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">reserved_delta</TD><TD ALIGN="LEFT" PORT="reserved_delta_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_notice_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_notice ?</TD><TD ALIGN="LEFT" PORT="id_notice_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_reservation_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_reservation ?</TD><TD ALIGN="LEFT" PORT="id_reservation_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_shipment_in"><FONT COLOR="#4F456C">FK</FONT></TD><TD ALIGN="LEFT">id_shipment ?</TD><TD ALIGN="LEFT" PORT="id_shipment_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="reason_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">reason ?</TD><TD ALIGN="LEFT" PORT="reason_out"><FONT COLOR="#526573">text</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="created_at_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT" PORT="created_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+  </TABLE>>];
+  status_transition [label=<<TABLE BORDER="1" COLOR="#4F456C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#4F456C"><FONT COLOR="white"><B>status_transition</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="entity_in"><FONT COLOR="#4F456C">PK</FONT></TD><TD ALIGN="LEFT">entity</TD><TD ALIGN="LEFT" PORT="entity_out"><FONT COLOR="#526573">varchar(30)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="from_status_in"><FONT COLOR="#4F456C">PK</FONT></TD><TD ALIGN="LEFT">from_status</TD><TD ALIGN="LEFT" PORT="from_status_out"><FONT COLOR="#526573">varchar(15)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="to_status_in"><FONT COLOR="#4F456C">PK</FONT></TD><TD ALIGN="LEFT">to_status</TD><TD ALIGN="LEFT" PORT="to_status_out"><FONT COLOR="#526573">varchar(15)</FONT></TD></TR>
+  </TABLE>>];
+  audit_log [label=<<TABLE BORDER="1" COLOR="#4F456C" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white">
+    <TR><TD COLSPAN="3" BGCOLOR="#4F456C"><FONT COLOR="white"><B>audit_log</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="id_audit_in"><FONT COLOR="#4F456C">PK</FONT></TD><TD ALIGN="LEFT">id_audit</TD><TD ALIGN="LEFT" PORT="id_audit_out"><FONT COLOR="#526573">bigint</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="table_name_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">table_name</TD><TD ALIGN="LEFT" PORT="table_name_out"><FONT COLOR="#526573">varchar(50)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="operation_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">operation</TD><TD ALIGN="LEFT" PORT="operation_out"><FONT COLOR="#526573">varchar(10)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="row_id_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">row_id ?</TD><TD ALIGN="LEFT" PORT="row_id_out"><FONT COLOR="#526573">text</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="old_data_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">old_data ?</TD><TD ALIGN="LEFT" PORT="old_data_out"><FONT COLOR="#526573">jsonb</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="new_data_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">new_data ?</TD><TD ALIGN="LEFT" PORT="new_data_out"><FONT COLOR="#526573">jsonb</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="changed_by_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">changed_by ?</TD><TD ALIGN="LEFT" PORT="changed_by_out"><FONT COLOR="#526573">integer</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="changed_at_in"><FONT COLOR="#4F456C"> </FONT></TD><TD ALIGN="LEFT">changed_at</TD><TD ALIGN="LEFT" PORT="changed_at_out"><FONT COLOR="#526573">timestamptz</FONT></TD></TR>
+  </TABLE>>];
+  warehouse:id_warehouse_out:e -> employee:id_warehouse_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="warehouse 1 ↔ 0..N employee"];
+  store:id_store_out:e -> product:id_store_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="store 1 ↔ 0..N product"];
+  employee:id_employee_out:e -> report:id_employee_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="employee 0..1 ↔ 0..N report"];
+  supply_notice:id_notice_out:e -> report:id_notice_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="supply_notice 0..1 ↔ 0..N report"];
+  request:id_request_out:e -> report:id_request_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="request 0..1 ↔ 0..N report"];
+  store:id_store_out:e -> report:id_store_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="store 1 ↔ 0..N report"];
+  destination:id_destination_out:e -> request:id_destination_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="destination 0..1 ↔ 0..N request"];
+  employee:id_employee_out:e -> request:id_employee_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="employee 0..1 ↔ 0..N request"];
+  request:id_request_out:e -> request:id_parent_request_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="request 0..1 ↔ 0..N request"];
+  store:id_store_out:e -> request:id_store_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="store 1 ↔ 0..N request"];
+  warehouse:id_warehouse_out:e -> request:id_warehouse_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="warehouse 0..1 ↔ 0..N request"];
+  product:id_product_out:e -> request_item:id_product_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="product 1 ↔ 0..N request_item"];
+  request:id_request_out:e -> request_item:id_request_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="request 1 ↔ 0..N request_item"];
+  request:id_request_out:e -> reservation:id_decision_request_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="request 0..1 ↔ 0..N reservation"];
+  request:id_request_out:e -> reservation:id_request_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="request 1 ↔ 0..N reservation"];
+  stock:id_stock_out:e -> reservation:id_stock_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="stock 1 ↔ 0..N reservation"];
+  destination:id_destination_out:e -> shipment:id_destination_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="destination 1 ↔ 0..N shipment"];
+  employee:id_employee_out:e -> shipment:id_employee_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="employee 1 ↔ 0..N shipment"];
+  request:id_request_out:e -> shipment:id_request_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="request 0..1 ↔ 0..N shipment"];
+  store:id_store_out:e -> shipment:id_store_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="store 1 ↔ 0..N shipment"];
+  warehouse:id_warehouse_out:e -> shipment:id_warehouse_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="warehouse 1 ↔ 0..N shipment"];
+  reservation:id_reservation_out:e -> shipment_item:id_reservation_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="reservation 1 ↔ 0..N shipment_item"];
+  shipment:id_shipment_out:e -> shipment_item:id_shipment_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="shipment 1 ↔ 0..N shipment_item"];
+  product:id_product_out:e -> stock:id_product_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="product 1 ↔ 0..N stock"];
+  warehouse:id_warehouse_out:e -> stock:id_warehouse_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="warehouse 1 ↔ 0..N stock"];
+  employee:id_employee_out:e -> stock_operation:id_employee_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="employee 0..1 ↔ 0..N stock_operation"];
+  supply_notice:id_notice_out:e -> stock_operation:id_notice_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="supply_notice 0..1 ↔ 0..N stock_operation"];
+  reservation:id_reservation_out:e -> stock_operation:id_reservation_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="reservation 0..1 ↔ 0..N stock_operation"];
+  shipment:id_shipment_out:e -> stock_operation:id_shipment_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="shipment 0..1 ↔ 0..N stock_operation"];
+  stock:id_stock_out:e -> stock_operation:id_stock_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="stock 1 ↔ 0..N stock_operation"];
+  supply_notice:id_notice_out:e -> supply_item:id_notice_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="supply_notice 1 ↔ 0..N supply_item"];
+  product:id_product_out:e -> supply_item:id_product_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="product 1 ↔ 0..N supply_item"];
+  employee:id_employee_out:e -> supply_notice:id_employee_in:w [dir=both, arrowtail=teeodot, arrowhead=crowodot, tooltip="employee 0..1 ↔ 0..N supply_notice"];
+  store:id_store_out:e -> supply_notice:id_store_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="store 1 ↔ 0..N supply_notice"];
+  warehouse:id_warehouse_out:e -> supply_notice:id_warehouse_in:w [dir=both, arrowtail=teetee, arrowhead=crowodot, tooltip="warehouse 1 ↔ 0..N supply_notice"];
+}

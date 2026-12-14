@@ -1,4 +1,4 @@
--- Резервы, готовые к оформлению накладной по BR-7.
+-- 05. Свободные резервы по действующим инструкциям, прошедшим BR-7.
 WITH candidates AS (
     SELECT i.id_request AS id_instruction, q.id_request, i.created_at AS instructed_at,
            q.created_at AS requested_at, i.id_destination, i.id_store, s.id_warehouse, s.id_product,

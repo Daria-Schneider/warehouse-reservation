@@ -1,4 +1,4 @@
--- Дневные агрегаты журнала для обычного отчёта и снимка.
+-- Одна формула дневных движений для живого чтения и исторического снимка.
 CREATE VIEW v_daily_stock_movement WITH (security_invoker = true) AS
 SELECT (o.created_at AT TIME ZONE 'UTC')::date AS movement_day,
        s.id_warehouse, p.id_store, s.id_product,
@@ -22,7 +22,7 @@ CREATE TABLE analytics_snapshot_state (
 );
 INSERT INTO analytics_snapshot_state(singleton) VALUES (true);
 
--- Владелец или мигратор обновляет снимок вместе с меткой времени.
+-- Обновление запускает владелец или мигратор. Метка фиксируется вместе со снимком.
 CREATE FUNCTION fn_refresh_daily_stock_movement(p_concurrently boolean DEFAULT true) RETURNS timestamptz
 LANGUAGE plpgsql AS $$
 DECLARE v_at timestamptz;
@@ -47,8 +47,8 @@ LANGUAGE sql STABLE SECURITY DEFINER AS $$
     );
 $$;
 
--- Снимок хранит данные всех складов и магазинов.
--- При чтении функция отдельно проверяет доступ.
+-- Сам снимок содержит строки всех складов и магазинов. Защита задаётся здесь,
+-- независимо от политик таблиц, использованных при его обновлении.
 CREATE FUNCTION warehouse_daily_stock_snapshot(p_warehouse int, p_store int, p_product int, p_before date)
 RETURNS SETOF mv_daily_stock_movement
 LANGUAGE plpgsql STABLE SECURITY DEFINER AS $$

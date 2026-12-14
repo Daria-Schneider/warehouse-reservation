@@ -1,4 +1,4 @@
--- Справочники меняются через разрешённые функции.
+-- Справочники меняются через точечные операции, без прав записи на таблицы.
 CREATE FUNCTION warehouse_save_reference(p_kind text, p_id int, p_data jsonb)
 RETURNS int LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
 DECLARE
@@ -93,7 +93,7 @@ BEGIN
     IF NOT FOUND THEN RAISE EXCEPTION 'Пункт назначения не найден' USING ERRCODE = 'P0002'; END IF;
 END $$;
 
--- Все позиции черновика заменяются в одной транзакции.
+-- Позиции черновика заменяются целиком только в рамках транзакции.
 CREATE FUNCTION warehouse_edit_draft(p_kind text, p_id int, p_supplier text, p_expected date, p_items jsonb)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
 DECLARE

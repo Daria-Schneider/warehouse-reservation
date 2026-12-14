@@ -1,4 +1,4 @@
--- Рейтинг товаров по фактически отгруженному количеству.
+-- 06. Рейтинг товаров по списанному при отгрузке количеству.
 WITH shipped AS (
     SELECT id_warehouse, id_store, id_product, sum(shipped_qty) AS shipped_qty
     FROM v_daily_stock_movement

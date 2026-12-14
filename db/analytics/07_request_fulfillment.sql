@@ -1,4 +1,4 @@
--- Исполнение запросов за период с учётом отгрузок до его конца.
+-- 07. Эффективность когорты запросов на сборку. Дата "до" — также предел учёта отгрузок.
 WITH period AS NOT MATERIALIZED (
     SELECT (%(date_from)s::date::timestamp AT TIME ZONE 'UTC') AS date_from,
            (%(date_to)s::date::timestamp AT TIME ZONE 'UTC') AS date_to

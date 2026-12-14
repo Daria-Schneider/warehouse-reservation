@@ -1,37 +1,14 @@
 """Тесты ядра БД (соответствуют сценариям Т-01…Т-09 записки).
-Нужна пустая тестовая БД: TEST_DATABASE_URL (схема public пересоздаётся перед каждым тестом!).
-  createdb warehouse_test && pytest -q
+Нужна база warehouse_test: TEST_DATABASE_URL. Каждый тест использует собственную схему.
+  docker compose exec -T db createdb -U warehouse warehouse_test  # для нового тома
+  python -m pytest -q
 """
-import os
-import sys
-import threading
-from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import psycopg
 import pytest
 from psycopg.types.json import Jsonb
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from migrate import apply  # noqa: E402
-
-DSN = os.getenv("TEST_DATABASE_URL", "postgresql://warehouse:warehouse@localhost:5432/warehouse_test")
-
-
-@pytest.fixture()
-def db():
-    """Чистая схема + справочники: склад 1, магазины A(1) и B(2), товар 1..3 у A, товар 4 у B,
-    сотрудник 1, менеджер 2, пункт 1."""
-    apply(DSN, reset=True)
-    conn = psycopg.connect(DSN, autocommit=True)
-    conn.execute("INSERT INTO warehouse(code,name,address) VALUES ('W1','Склад 1','адрес')")
-    conn.execute("INSERT INTO store(name,inn,email,min_ship_qty,ship_deadline_h) VALUES "
-                 "('A','1111111111','a@x',5,48),('B','2222222222','b@x',1,48)")
-    conn.execute("INSERT INTO employee(id_warehouse,full_name,role) VALUES (1,'Сотр','employee'),(1,'Менеджер','manager')")
-    conn.execute("INSERT INTO product(id_store,sku,name) VALUES (1,'A1','a1'),(1,'A2','a2'),(1,'A3','a3'),(2,'B1','b1')")
-    conn.execute("INSERT INTO destination(dest_type,name,address) VALUES ('ПВЗ','ПВЗ','адрес пвз')")
-    yield conn
-    conn.close()
-
 
 def fn(conn, sql, *params):
     return conn.execute(f"SELECT {sql}", params).fetchone()[0]
@@ -58,17 +35,18 @@ def reserved_qty(conn, request):
     return conn.execute("SELECT sum(reserved_qty) FROM reservation WHERE id_request=%s", (request,)).fetchone()[0]
 
 
-def test_t01_concurrent_reservation(db):
+def test_t01_concurrent_reservation(db, test_dsn):
     supply(db, 1, 1)
     ids = [fn(db, "fn_create_request(1,1,%s)", Jsonb([{"product_id": 1, "qty": 1}])) for _ in range(20)]
+    start = Barrier(len(ids), timeout=10)
 
     def work(rid):
-        with psycopg.connect(DSN, autocommit=True) as c:
+        with psycopg.connect(test_dsn, autocommit=True) as c:
+            start.wait()
             c.execute("SELECT fn_validate_request(1,%s,true)", (rid,))
 
-    ts = [threading.Thread(target=work, args=(i,)) for i in ids]
-    [t.start() for t in ts]
-    [t.join() for t in ts]
+    with ThreadPoolExecutor(max_workers=len(ids)) as pool:
+        list(pool.map(work, ids))
     assert stock(db, 1) == (1, 1)
     assert sum(reserved_qty(db, i) for i in ids) == 1
 
@@ -130,16 +108,16 @@ def test_t05_status_graph_and_closed_documents(db):
         db.execute("UPDATE stock_operation SET qty_delta=0")
 
 
-def test_t06_store_isolation_rls(db):
+def test_t06_store_isolation_rls(db, restricted):
     supply(db, 1, 5)
     db.execute("INSERT INTO report(id_store,report_type,content) VALUES (2,'x','{}')")
-    with psycopg.connect(DSN) as c:
-        c.execute("SET ROLE store_app")
-        c.execute("SET app.store_id = '1'")
+    db.execute("INSERT INTO warehouse_db_principal(login_role,id_store) VALUES "
+               "('warehouse_test_shop_a',1),('warehouse_test_shop_b',2)")
+    with restricted("shop_a") as c:
         assert {r[0] for r in c.execute("SELECT id_store FROM product")} == {1}
         assert {r[0] for r in c.execute("SELECT id_store FROM report")} == {1}  # отчёт магазина B не виден
         assert c.execute("SELECT count(*) FROM stock").fetchone()[0] == 1
-        c.execute("SET app.store_id = '2'")
+    with restricted("shop_b") as c:
         assert c.execute("SELECT count(*) FROM stock").fetchone()[0] == 0
     with pytest.raises(psycopg.Error, match="BR-6"):
         fn(db, "fn_create_request(1,2,%s)", Jsonb([{"product_id": 1, "qty": 1}]))  # чужой товар
@@ -217,7 +195,7 @@ def test_reservation_in_one_active_shipment_only(db):
     r = pick(db, 1, 6)
     rid = db.execute("SELECT id_reservation FROM reservation WHERE id_request=%s", (r,)).fetchone()[0]
     fn(db, "fn_create_shipment_manual(1,1,%s)", Jsonb([rid]))
-    sh = db.execute("INSERT INTO shipment(id_store,id_destination,id_employee,dest_address) "
-                    "VALUES (1,1,1,'x') RETURNING id_shipment").fetchone()[0]
-    with pytest.raises(psycopg.Error, match="уже включ"):  # в обход функций
+    with pytest.raises(psycopg.Error, match="уже включ"), db.transaction():
+        sh = db.execute("INSERT INTO shipment(id_store,id_destination,id_employee,dest_address) "
+                        "VALUES (1,1,1,'x') RETURNING id_shipment").fetchone()[0]
         db.execute("INSERT INTO shipment_item(id_shipment,id_reservation,qty) VALUES (%s,%s,6)", (sh, rid))

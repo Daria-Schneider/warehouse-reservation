@@ -1,4 +1,4 @@
--- Ожидаемые и просроченные поставки по плановой дате.
+-- 03. Незакрытые поставки по ожидаемой дате. Просрочка видна и до ручной отметки.
 SELECT n.id_notice, w.code AS warehouse, st.name AS store, n.supplier_name,
        n.expected_date,
        CASE WHEN n.status = 'Просрочено'
