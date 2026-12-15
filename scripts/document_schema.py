@@ -1,3 +1,4 @@
+# Выгрузка каталога базы и исходной ER-диаграммы.
 """Экспортирует атрибуты, ограничения и ER-диаграмму из каталога PostgreSQL."""
 
 import argparse
@@ -19,6 +20,7 @@ GROUPS = {
 DOMAIN = {name for _, names in GROUPS.values() for name in names}
 
 
+# Читает определения таблиц, ключей и других объектов из каталога PostgreSQL.
 def catalog(conn, schema):
     relations = conn.execute("""
         SELECT c.relname AS name, c.relkind AS kind, c.relrowsecurity AS rls
@@ -84,6 +86,7 @@ def abbreviate(type_name):
     return type_name.replace("character varying", "varchar").replace("timestamp with time zone", "timestamptz")
 
 
+# Записывает описание объектов базы в документацию.
 def publish_catalog(out, schema, version, relations, attributes, constraints, functions, triggers, policies, indexes):
     tables = [record["name"] for record in relations if record["kind"] == "r"]
     views = [record["name"] for record in relations if record["kind"] == "v"]
@@ -127,6 +130,7 @@ def publish_catalog(out, schema, version, relations, attributes, constraints, fu
     out.write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
+# Формирует описание ER-диаграммы по таблицам и ограничениям каталога.
 def diagram(out, attributes, constraints):
     attr = {(col["relation"], col["name"]): col for col in attributes}
     lines = [
